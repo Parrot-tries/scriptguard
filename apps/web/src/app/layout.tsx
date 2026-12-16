@@ -46,6 +46,9 @@ export default function RootLayout({ children }: { children: ReactNode }): React
               <Link href="/docs" className="hover:text-ink-800">
                 Documentation
               </Link>
+              <a href="https://github.com/Parrot-tries/scriptguard" className="hover:text-ink-800" rel="noreferrer">
+                Source
+              </a>
               <a href="/api/health" className="hover:text-ink-800">
                 API health
               </a>

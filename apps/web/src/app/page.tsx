@@ -54,8 +54,8 @@ export default function HomePage(): ReactNode {
             <Link href="/upload" className="btn-accent px-5 py-2.5">
               Run an inspection
             </Link>
-            <Link href="/analyses" className="btn-ghost px-5 py-2.5">
-              View history
+            <Link href="/overview" className="btn-ghost px-5 py-2.5">
+              Open the workspace
             </Link>
             <Link href="/docs" className="text-sm font-medium text-ink-500 underline decoration-paper-400 underline-offset-4 hover:text-ink-800">
               How it works
@@ -138,6 +138,53 @@ export default function HomePage(): ReactNode {
         </div>
       </section>
 
+      <section aria-labelledby="reports-heading">
+        <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="eyebrow mb-2">Real reports</p>
+            <h2 id="reports-heading" className="font-display text-2xl font-bold tracking-tight text-ink-900">
+              The same pipeline, two outcomes
+            </h2>
+          </div>
+          <p className="max-w-md text-sm leading-6 text-ink-500">
+            Both reports come from the checked-in Nepali fixtures: one clean export, one with a single code point
+            missing from the PDF text layer.
+          </p>
+        </div>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <figure className="panel overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/screenshots/report-clean.png"
+              alt="SCRIPTGUARD report for the clean Nepali fixture showing PASS with eight of nine checks"
+              width={1440}
+              height={1000}
+              loading="lazy"
+              className="h-auto w-full border-b border-paper-300"
+            />
+            <figcaption className="px-4 py-3 text-xs leading-5 text-ink-500">
+              Clean pair: PASS, 0 findings, 61 characters extracted and matched. The optional reference-image check is
+              reported as not run, never guessed.
+            </figcaption>
+          </figure>
+          <figure className="panel overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/screenshots/report-altered.png"
+              alt="SCRIPTGUARD report for the altered Nepali fixture showing FAIL with one finding in the comparison check"
+              width={1440}
+              height={1000}
+              loading="lazy"
+              className="h-auto w-full border-b border-paper-300"
+            />
+            <figcaption className="px-4 py-3 text-xs leading-5 text-ink-500">
+              Altered pair: FAIL with one comparison finding. The report names the missing code point instead of
+              describing a vague suspicion.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
       <section className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr]">
         <div>
           <p className="eyebrow mb-2">Scope, stated plainly</p>
@@ -189,6 +236,30 @@ export default function HomePage(): ReactNode {
             <p className="mt-2 text-sm leading-6 text-ink-600">{body}</p>
           </div>
         ))}
+      </section>
+
+      <section className="rounded-lg border border-ember-500/30 bg-ember-50/60 p-6 sm:p-8">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-display text-2xl font-bold tracking-tight text-ink-900">Check the document you signed off on.</h2>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-ink-600">
+              Runs locally, keeps the evidence, and reports every check it could not run. Open the workspace or read the
+              source on GitHub.
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-3">
+            <Link href="/overview" className="btn-accent px-5 py-2.5">
+              Open the workspace
+            </Link>
+            <a
+              href="https://github.com/Parrot-tries/scriptguard"
+              rel="noreferrer"
+              className="btn-ghost px-5 py-2.5"
+            >
+              GitHub <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
       </section>
     </div>
   );
