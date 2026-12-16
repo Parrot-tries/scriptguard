@@ -1,5 +1,7 @@
 # SCRIPTGUARD
 
+[![CI](https://github.com/Parrot-tries/scriptguard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Parrot-tries/scriptguard/actions/workflows/ci.yml)
+
 **Multilingual document integrity and publishing QA. Every character matters.**
 
 SCRIPTGUARD is a local-first verification tool for documents that must survive export. It compares the text you authored against the text a reader can actually extract from the exported PDF, then inspects the Unicode, the Devanagari shaping, the embedded fonts, and the rendered page. Every result is deterministic and every finding points at evidence.
