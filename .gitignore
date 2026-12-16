@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# Runtime data — never commit analyses or the SQLite database
+data/
+.e2e-data/
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Test and tool output
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+.vitest/
+*.log
+
+# Environment and editor state
+.env
+.env.local
+.env.*.local
+!.env.example
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,28 @@
+# Pin set from the verified SCRIPTGUARD 0.1.0 environment (Python 3.12, Windows 11).
+# Install runtime dependencies with this file for reproducible deployments:
+#   pip install -r requirements.lock && pip install -e . --no-deps
+# Development/test tools come from pyproject.toml's [dev] extra and are not pinned here.
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+beautifulsoup4==4.15.0
+click==8.5.1
+fastapi==0.168.1
+fonttools==4.69.1
+h11==0.16.0
+idna==3.22
+lxml==6.2.1
+opentelemetry-api==1.46.1
+pillow==12.3.0
+pydantic==2.14.4
+pydantic_core==2.50.5
+pymupdf==1.28.2
+python-docx==1.2.0
+python-multipart==0.0.34
+regex==2026.12.10
+soupsieve==4.1.5
+starlette==1.10.0
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+uharfbuzz==0.57.0
+uvicorn==0.57.0

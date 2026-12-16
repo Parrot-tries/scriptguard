@@ -1,0 +1,44 @@
+{
+  "fixture": "pdf_only_clean",
+  "inputs": {
+    "primary": "pdf/clean_noto.pdf"
+  },
+  "expected": {
+    "status": "NOT_TESTED",
+    "complete": false,
+    "needs_ocr": false,
+    "checks": {
+      "extraction": "PASS",
+      "unicode": "PASS",
+      "shaping": "PASS",
+      "pdf_structure": "PASS",
+      "pdf_fonts": "PASS",
+      "pdf_text": "PASS",
+      "comparison": "NOT_TESTED",
+      "rendering": "PASS",
+      "visual_regression": "NOT_TESTED"
+    },
+    "findings": [],
+    "recommended_action_count": 2,
+    "evidence": {
+      "extraction_method": "PyMuPDF text-layer extraction (page.get_text('text')); no OCR",
+      "primary_format": "pdf",
+      "comparison_stats": null,
+      "pdf_page_count": 1,
+      "pdf_fonts": [
+        {
+          "source": "AAAAAA+NotoSansDevanagari-Regular",
+          "embedded": true,
+          "parses": true,
+          "family": "Noto Sans Devanagari"
+        },
+        {
+          "source": "AAAAAA+NotoSans-Regular",
+          "embedded": true,
+          "parses": true,
+          "family": "Noto Sans"
+        }
+      ]
+    }
+  }
+}

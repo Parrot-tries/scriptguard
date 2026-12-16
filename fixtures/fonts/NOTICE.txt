@@ -1,0 +1,15 @@
+Noto fonts bundled as SCRIPTGUARD test fixtures
+==============================================
+
+NotoSansDevanagari-Regular.ttf — Version 2.007
+  Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari)
+  Family: Noto Sans Devanagari
+
+NotoSans-Regular.ttf — Version 2.015
+  Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
+  Family: Noto Sans
+
+Both font files are licensed under the SIL Open Font License, Version 1.1.
+License text: https://openfontlicense.org/open-font-license-official-text/
+License FAQ: https://openfontlicense.org/ofl-faq/
+The fonts are unmodified upstream release files and are used only for shaping tests.

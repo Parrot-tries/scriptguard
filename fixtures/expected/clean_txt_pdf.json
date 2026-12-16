@@ -1,0 +1,57 @@
+{
+  "fixture": "clean_txt_pdf",
+  "inputs": {
+    "primary": "text/nepali_clean.txt",
+    "rendered_pdf": "pdf/clean_noto.pdf"
+  },
+  "expected": {
+    "status": "PASS",
+    "complete": true,
+    "needs_ocr": false,
+    "checks": {
+      "extraction": "PASS",
+      "unicode": "PASS",
+      "shaping": "PASS",
+      "pdf_structure": "PASS",
+      "pdf_fonts": "PASS",
+      "pdf_text": "PASS",
+      "comparison": "PASS",
+      "rendering": "PASS",
+      "visual_regression": "NOT_TESTED"
+    },
+    "findings": [],
+    "recommended_action_count": 1,
+    "evidence": {
+      "extraction_method": "UTF text decode (strict)",
+      "primary_format": "txt",
+      "comparison_stats": {
+        "original_codepoints": 61,
+        "extracted_codepoints": 61,
+        "original_graphemes": 41,
+        "extracted_graphemes": 41,
+        "inserted": 0,
+        "deleted": 0,
+        "substituted": 0,
+        "normalization_only": 0,
+        "line_ending_only": 0,
+        "reflow_only": 0,
+        "unchanged": 61
+      },
+      "pdf_page_count": 1,
+      "pdf_fonts": [
+        {
+          "source": "AAAAAA+NotoSansDevanagari-Regular",
+          "embedded": true,
+          "parses": true,
+          "family": "Noto Sans Devanagari"
+        },
+        {
+          "source": "AAAAAA+NotoSans-Regular",
+          "embedded": true,
+          "parses": true,
+          "family": "Noto Sans"
+        }
+      ]
+    }
+  }
+}

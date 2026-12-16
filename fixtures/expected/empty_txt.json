@@ -1,0 +1,31 @@
+{
+  "fixture": "empty_txt",
+  "inputs": {
+    "primary": "text/empty.txt"
+  },
+  "expected": {
+    "status": "WARNING",
+    "complete": false,
+    "needs_ocr": false,
+    "checks": {
+      "extraction": "WARNING",
+      "unicode": "PASS",
+      "shaping": "NOT_TESTED",
+      "pdf_structure": "NOT_TESTED",
+      "pdf_fonts": "NOT_TESTED",
+      "pdf_text": "NOT_TESTED",
+      "comparison": "NOT_TESTED",
+      "rendering": "NOT_TESTED",
+      "visual_regression": "NOT_TESTED"
+    },
+    "findings": [],
+    "recommended_action_count": 6,
+    "evidence": {
+      "extraction_method": "UTF text decode (strict)",
+      "primary_format": "txt",
+      "comparison_stats": null,
+      "pdf_page_count": null,
+      "pdf_fonts": []
+    }
+  }
+}

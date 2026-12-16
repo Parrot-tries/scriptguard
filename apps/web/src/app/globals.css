@@ -1,0 +1,107 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  background: #f8f3e8;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), transparent 320px),
+    repeating-linear-gradient(0deg, rgba(29, 25, 21, 0.035) 0 1px, transparent 1px 32px),
+    #f8f3e8;
+  color: #2a2521;
+}
+
+::selection {
+  background: rgba(192, 122, 44, 0.28);
+}
+
+*:focus-visible {
+  outline: 2px solid #a8631f;
+  outline-offset: 2px;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-lg border border-paper-300/90 bg-paper-50/90 shadow-card;
+  }
+  .panel-flat {
+    @apply rounded-lg border border-paper-300/90 bg-paper-100/60;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-ink-900 text-paper-50 hover:bg-ink-700;
+  }
+  .btn-accent {
+    @apply btn bg-ember-600 text-paper-50 hover:bg-ember-700;
+  }
+  .btn-ghost {
+    @apply btn border border-paper-300 bg-paper-50 text-ink-700 hover:border-paper-400 hover:bg-paper-100;
+  }
+  .btn-danger {
+    @apply btn border border-clay-500/40 bg-clay-50 text-clay-600 hover:bg-clay-50/60;
+  }
+  .input {
+    @apply w-full rounded-md border border-paper-300 bg-paper-50 px-3 py-2 text-sm text-ink-800 placeholder:text-ink-400 focus:border-ember-500 focus:outline-none;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-ink-500;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded border border-paper-300 bg-paper-100 px-2 py-0.5 font-mono text-[11px] text-ink-600;
+  }
+  .link {
+    @apply text-jade-700 underline decoration-jade-500/40 underline-offset-4 hover:decoration-jade-700;
+  }
+  .code-block {
+    @apply overflow-x-auto rounded-md border border-paper-300 bg-ink-900 p-4 font-mono text-xs leading-6 text-paper-100;
+  }
+  .table-base {
+    @apply w-full border-collapse text-left text-sm;
+  }
+  .table-base th {
+    @apply border-b border-paper-300 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-500;
+  }
+  .table-base td {
+    @apply border-b border-paper-200 px-3 py-2.5 align-top text-ink-700;
+  }
+  .table-base tr:last-child td {
+    @apply border-b-0;
+  }
+  .tab {
+    @apply whitespace-nowrap rounded-t-md border-b-2 border-transparent px-3 py-2 text-sm font-medium text-ink-500 hover:text-ink-800;
+  }
+  .tab-active {
+    @apply border-ember-600 text-ink-900;
+  }
+  .rule {
+    @apply border-t border-paper-300;
+  }
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.22em] text-ember-700;
+  }
+}
+
+pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

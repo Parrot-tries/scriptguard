@@ -1,0 +1,37 @@
+{
+  "fixture": "ocr_scan_pdf_only",
+  "inputs": {
+    "primary": "pdf/nepali_ocr_scan.pdf"
+  },
+  "expected": {
+    "status": "NOT_TESTED",
+    "complete": false,
+    "needs_ocr": true,
+    "checks": {
+      "extraction": "NOT_TESTED",
+      "unicode": "NOT_TESTED",
+      "shaping": "NOT_TESTED",
+      "pdf_structure": "PASS",
+      "pdf_fonts": "NOT_TESTED",
+      "pdf_text": "NOT_TESTED",
+      "comparison": "NOT_TESTED",
+      "rendering": "PASS",
+      "visual_regression": "NOT_TESTED"
+    },
+    "findings": [
+      {
+        "check_id": "pdf_text",
+        "code": "ocr-required",
+        "severity": "WARNING"
+      }
+    ],
+    "recommended_action_count": 7,
+    "evidence": {
+      "extraction_method": "PyMuPDF text-layer extraction (page.get_text('text')); no OCR",
+      "primary_format": "pdf",
+      "comparison_stats": null,
+      "pdf_page_count": 1,
+      "pdf_fonts": []
+    }
+  }
+}

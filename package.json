@@ -1,0 +1,24 @@
+{
+  "name": "scriptguard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SCRIPTGUARD — multilingual document integrity and publishing QA. Every character matters.",
+  "license": "MIT",
+  "workspaces": [
+    "apps/web"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev -w @scriptguard/web",
+    "build": "npm run build -w @scriptguard/web",
+    "start:web": "npm run start -w @scriptguard/web",
+    "typecheck": "npm run typecheck -w @scriptguard/web",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "postcss": "8.5.35"
+  }
+}

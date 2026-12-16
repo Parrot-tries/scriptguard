@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=70", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scriptguard"
+version = "0.1.0"
+description = "SCRIPTGUARD — multilingual document integrity and publishing QA. Every character matters."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "SCRIPTGUARD Contributors" }]
+dependencies = [
+  "fastapi>=0.115,<1.0",
+  "uvicorn>=0.30,<1.0",
+  "pydantic>=2.7,<3.0",
+  "python-multipart>=0.0.9,<1.0",
+  "PyMuPDF>=1.24,<2.0",
+  "fonttools>=4.53,<5.0",
+  "uharfbuzz>=0.39,<1.0",
+  "Pillow>=10.4,<13.0",
+  "python-docx>=1.1,<2.0",
+  "beautifulsoup4>=4.12,<5.0",
+  "regex>=2024.5.15",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0,<10.0",
+  "pytest-cov>=5.0,<8.0",
+  "httpx>=0.27,<1.0",
+  "reportlab>=4.2,<5.0",
+]
+
+[project.scripts]
+scriptguard = "scriptguard_cli.main:main"
+scriptguard-api = "scriptguard_api.__main__:main"
+
+[tool.setuptools]
+package-dir = { scriptguard_core = "packages/core/scriptguard_core", scriptguard_unicode = "packages/unicode/scriptguard_unicode", scriptguard_document = "packages/document/scriptguard_document", scriptguard_rendering = "packages/rendering/scriptguard_rendering", scriptguard_api = "apps/api/scriptguard_api", scriptguard_cli = "apps/cli/scriptguard_cli" }
+packages = ["scriptguard_core", "scriptguard_unicode", "scriptguard_document", "scriptguard_rendering", "scriptguard_api", "scriptguard_cli"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

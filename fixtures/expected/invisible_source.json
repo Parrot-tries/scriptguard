@@ -1,0 +1,57 @@
+{
+  "fixture": "invisible_source",
+  "inputs": {
+    "primary": "text/nepali_invisible.txt"
+  },
+  "expected": {
+    "status": "NOT_TESTED",
+    "complete": false,
+    "needs_ocr": false,
+    "checks": {
+      "extraction": "PASS",
+      "unicode": "PASS",
+      "shaping": "PASS",
+      "pdf_structure": "NOT_TESTED",
+      "pdf_fonts": "NOT_TESTED",
+      "pdf_text": "NOT_TESTED",
+      "comparison": "NOT_TESTED",
+      "rendering": "NOT_TESTED",
+      "visual_regression": "NOT_TESTED"
+    },
+    "findings": [
+      {
+        "check_id": "unicode",
+        "code": "format-character",
+        "severity": "INFO"
+      },
+      {
+        "check_id": "unicode",
+        "code": "soft-hyphen",
+        "severity": "INFO"
+      },
+      {
+        "check_id": "unicode",
+        "code": "zero-width-joiner",
+        "severity": "INFO"
+      },
+      {
+        "check_id": "unicode",
+        "code": "zero-width-non-joiner",
+        "severity": "INFO"
+      },
+      {
+        "check_id": "unicode",
+        "code": "zero-width-space",
+        "severity": "INFO"
+      }
+    ],
+    "recommended_action_count": 9,
+    "evidence": {
+      "extraction_method": "UTF text decode (strict)",
+      "primary_format": "txt",
+      "comparison_stats": null,
+      "pdf_page_count": null,
+      "pdf_fonts": []
+    }
+  }
+}

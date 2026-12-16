@@ -1,0 +1,192 @@
+# SCRIPTGUARD
+
+**Multilingual document integrity and publishing QA. Every character matters.**
+
+SCRIPTGUARD is a local-first verification tool for documents that must survive export. It compares the text you authored against the text a reader can actually extract from the exported PDF, then inspects the Unicode, the Devanagari shaping, the embedded fonts, and the rendered page. Every result is deterministic and every finding points at evidence.
+
+This is an MVP, not a promise of universal document correctness. It does not use OCR, does not generate PDFs, and does not claim semantic equivalence. Checks that cannot run are reported as `NOT TESTED`, never guessed.
+
+![SCRIPTGUARD landing page](docs/screenshots/landing.png)
+
+## The problem
+
+A document can look correct and still be wrong:
+
+- A PDF text layer drops a vowel sign, so copy-and-paste returns different words.
+- A font lacks a conjunct glyph, and the renderer silently substitutes `.notdef`.
+- A normalization step rewrites composed characters, breaking exact search or indexing.
+- A PDF embeds a Latin-only subset and loses Devanagari coverage.
+- The exported page no longer matches the approved reference image.
+
+Word processors and PDF viewers show the rendered page. They rarely show the codepoints, cmap coverage, or text-layer diffs. SCRIPTGUARD does.
+
+## What it checks
+
+| Check | What the evidence covers |
+| --- | --- |
+| `extraction` | Which extractor ran, encoding, and whether OCR would be required |
+| `unicode` | NFC/NFD stability, replacement characters, bidi controls, invisibles, combining marks, script distribution |
+| `shaping` | HarfBuzz cluster shaping with bundled Devanagari-capable fonts: conjuncts, matras, viramas, ZWJ/ZWNJ, missing glyphs |
+| `pdf_structure` | Page count, geometry, encryption, metadata, text-layer presence |
+| `pdf_fonts` | Embedded font programs, cmap coverage, embedding flags, codepoints each font was asked to draw |
+| `pdf_text` | Whether the text layer is readable and internally consistent |
+| `comparison` | Exact codepoint and grapheme diffs between the authored source and the PDF text layer |
+| `rendering` | Page rasterization at a controlled DPI, with clipping/overlap observations |
+| `visual_regression` | Optional changed-pixel comparison against a supplied reference page image |
+
+Overall status precedence: `FAIL` > `WARNING` > required `NOT_TESTED` > `PASS`. An optional visual warning raises the report to `WARNING` but does not make it incomplete.
+
+## What it deliberately refuses to fake
+
+- **No OCR.** Image-only PDFs are detected, marked as needing OCR, and left unread.
+- **No PDF generation.** The exported PDF must be supplied. LibreOffice is not invoked.
+- **No semantic comparison.** Diffing is exact at codepoint and grapheme level.
+- **No AI verdicts.** No model decides whether a document is "probably fine."
+- **No invented benchmarks.** The repository contains no synthetic performance claims.
+
+## Screenshots
+
+| Clean pair | Altered PDF |
+| --- | --- |
+| ![Clean report](docs/screenshots/report-clean.png) | ![Altered report](docs/screenshots/report-altered.png) |
+
+## Architecture summary
+
+```
+Next.js web (3200)  ──/api/* rewrite──▶  FastAPI (127.0.0.1:8901)
+                                              │
+                                              ├── SQLite (analyses, settings, migrations)
+                                              ├── data/jobs/<id>/ (inputs, texts, pages, reports)
+                                              └── JobWorker threads
+                                                    ├── scriptguard_document (ingestion, pipeline, comparison)
+                                                    ├── scriptguard_unicode (Unicode + HarfBuzz shaping)
+                                                    └── scriptguard_rendering (MuPDF rasterization, visual diff)
+```
+
+The API validates role combinations and file signatures before anything is queued. A background worker runs the pipeline, writes a schema-versioned report, and removes raw inputs when the run ends. The web app is a client of the same public HTTP API. Full details are in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Technology stack
+
+- **Python 3.11+** (developed and tested on 3.12)
+- FastAPI, Pydantic 2, uvicorn, python-multipart
+- PyMuPDF (MuPDF), fontTools, uharfbuzz, Pillow, python-docx, BeautifulSoup, regex
+- SQLite via the Python standard library
+- **Node.js 22+**, Next.js 15.5, React 19, TypeScript 5.9, Tailwind CSS 3.4
+- pytest and Playwright for verification
+
+## Installation
+
+Requires Python 3.11+ and Node.js 22+.
+
+```powershell
+cd projects/scriptguard
+
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -e ".[dev]"
+
+npm install
+npm run build
+```
+
+On macOS/Linux, activate with `source .venv/bin/activate`.
+
+The Noto fonts used by the fixtures and shaping checks are checked in under `fixtures/fonts/`. No system font installation is required.
+
+## Configuration
+
+Configuration is read from the environment, then overridden by the saved settings row in SQLite. The UI and `PUT /api/settings` edit that row.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `SCRIPTGUARD_DATA_DIR` | `./data` | SQLite database and per-analysis job directories |
+| `SCRIPTGUARD_HOST` | `127.0.0.1` | API bind address |
+| `SCRIPTGUARD_PORT` | `8901` | API port |
+| `SCRIPTGUARD_WORKERS` | `1` | Background worker threads (1–4) |
+| `SCRIPTGUARD_FONT_DIR` | discovered | Directory with `NotoSansDevanagari-Regular.ttf` and `NotoSans-Regular.ttf` |
+| `SCRIPTGUARD_MAX_UPLOAD_MB` | `20` | Per-file upload ceiling (1–100) |
+| `SCRIPTGUARD_RENDER_DPI` | `96` | Page rasterization DPI (48–200) |
+| `SCRIPTGUARD_TIMEOUT_SECONDS` | `120` | Per-analysis wall-clock budget (5–600) |
+| `SCRIPTGUARD_MAX_PREVIEW_PAGES` | `10` | Rendered page cap (1–50) |
+| `SCRIPTGUARD_REFERENCE_THRESHOLD` | `0.02` | Reference diff ratio that raises a warning (0–1) |
+| `SCRIPTGUARD_LOG_LEVEL` | `info` | uvicorn log level |
+| `SCRIPTGUARD_API_URL` | `http://127.0.0.1:8901` | Web rewrite target (build/start time) |
+
+See [.env.example](.env.example) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## Running it
+
+Two processes:
+
+```powershell
+# terminal 1 — API and worker
+.\.venv\Scripts\scriptguard-api.exe
+
+# terminal 2 — production web build
+npm run start:web
+```
+
+Open <http://127.0.0.1:3200>. Interactive API docs live at <http://127.0.0.1:8901/api/docs>.
+
+### CLI
+
+The CLI runs the same pipeline without the server:
+
+```powershell
+scriptguard inspect source.txt --rendered-pdf exported.pdf --out artifacts --format json
+scriptguard compare authored.txt extracted.txt --normalization-aware
+scriptguard fonts exported.pdf
+scriptguard report source.txt -o summary.txt
+```
+
+Exit codes: `0` PASS, `1` FAIL, `2` WARNING, `3` NOT TESTED, `64` usage, `65` input/data, `70` internal. Full reference: [docs/CLI.md](docs/CLI.md).
+
+### Input pairing
+
+- TXT, DOCX, HTML primary → optional `rendered_pdf`, optional `reference_image`.
+- PDF primary → optional `reference_document` (TXT/DOCX/HTML), optional `reference_image`.
+- A reference image always requires a PDF to render. A second PDF is never accepted as a source.
+
+Invalid combinations are rejected before a job directory is created.
+
+## Testing
+
+```powershell
+$env:PYTHONUTF8 = "1"
+.\.venv\Scripts\python.exe -m pytest -q
+
+npm run typecheck
+npm run build
+
+$env:PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH = "$env:LOCALAPPDATA\ms-playwright\chromium_headless_shell-1259\chrome-headless-shell-win64\chrome-headless-shell.exe"
+npm run test:e2e
+```
+
+Verified on 2026-12-16:
+
+- `pytest`: **270 passed** (unit, API, database/worker, CLI, fixture pipeline), 1 third-party deprecation warning.
+- `next build`: **success** (8 routes).
+- Playwright: **12 passed**, covering upload validation, clean/altered/OCR pairings, PDF-primary, reference comparison, report tabs, downloads, history, settings, delete, and error states.
+
+## Limitations
+
+- Single-user local deployment. There is no authentication or tenant isolation; do not expose it publicly without an authenticated reverse proxy.
+- No OCR. Scanned PDFs remain `NOT TESTED` for extraction-dependent checks.
+- No PDF synthesis. Word processors and LibreOffice are not invoked.
+- Visual comparison covers the first page only, at the configured DPI.
+- Shaping shapes clusters independently; it is not a paragraph layout engine.
+- Stored reports cap large collections (for example, 80 unique shaped clusters and a bounded diff list) while keeping totals complete.
+- Font coverage is evaluated through cmap/shaping evidence, not through a full print-production preflight.
+
+## Roadmap
+
+See [ROADMAP.md](ROADMAP.md). Near-term work: optional OCR adapter, full-document visual diffs, script-specific shaping fixtures beyond Devanagari, and a documented reverse-proxy deployment profile.
+
+## Contributing and security
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Report vulnerabilities through the process in [SECURITY.md](SECURITY.md). Do not include confidential documents in issues.
+
+## License
+
+MIT. Bundled Noto fonts are licensed under the SIL Open Font License 1.1; see [fixtures/fonts/OFL.txt](fixtures/fonts/OFL.txt) and [fixtures/fonts/NOTICE.txt](fixtures/fonts/NOTICE.txt).
