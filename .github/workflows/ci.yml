@@ -18,9 +18,9 @@ jobs:
     name: Python 3.12 · pytest
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -32,30 +32,22 @@ jobs:
       - name: Install runtime and test dependencies
         run: |
           .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install -r requirements.lock
           .venv/bin/python -m pip install -e ".[dev]"
 
       - name: Run pytest
         env:
           PYTHONUTF8: "1"
           SCRIPTGUARD_FONT_DIR: ${{ github.workspace }}/fixtures/fonts
-        run: |
-          set -o pipefail
-          .venv/bin/python -m pytest -q 2>&1 | tee pytest.log
-
-      - name: Surface pytest failures
-        if: failure()
-        run: |
-          grep -E "^(FAILED|ERROR)|^E  " pytest.log | head -n 16 | while IFS= read -r line; do
-            echo "::error::$line"
-          done || true
+        run: .venv/bin/python -m pytest -q
 
   web:
     name: Node 22 · typecheck and build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
           cache: npm
@@ -73,18 +65,19 @@ jobs:
 
   e2e:
     name: Playwright · browser suite
-    runs-on: ubuntu-latest
+    # Playwright 1.58 ships browser builds for Ubuntu 24.04, not 26.04 yet.
+    runs-on: ubuntu-24.04
     needs: python
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: pyproject.toml
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
           cache: npm
@@ -93,6 +86,7 @@ jobs:
         run: |
           python -m venv .venv
           .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install -r requirements.lock
           .venv/bin/python -m pip install -e ".[dev]"
 
       - name: Install web dependencies
