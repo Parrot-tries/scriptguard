@@ -50,6 +50,8 @@ class JobTimeoutError(Exception):
 
 def job_dir_for(jobs_dir: Path, analysis_id: str) -> Path:
     base = Path(jobs_dir).resolve()
+    if not analysis_id or not all(ch.isascii() and (ch.isalnum() or ch in "-_") for ch in analysis_id):
+        raise ValueError("Job path escaped the jobs directory.")
     candidate = (base / analysis_id).resolve()
     if base not in candidate.parents:
         raise ValueError("Job path escaped the jobs directory.")

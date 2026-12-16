@@ -38,7 +38,16 @@ jobs:
         env:
           PYTHONUTF8: "1"
           SCRIPTGUARD_FONT_DIR: ${{ github.workspace }}/fixtures/fonts
-        run: .venv/bin/python -m pytest -q
+        run: |
+          set -o pipefail
+          .venv/bin/python -m pytest -q 2>&1 | tee pytest.log
+
+      - name: Surface pytest failures
+        if: failure()
+        run: |
+          grep -E "^(FAILED|ERROR)|^E  " pytest.log | head -n 16 | while IFS= read -r line; do
+            echo "::error::$line"
+          done || true
 
   web:
     name: Node 22 · typecheck and build
