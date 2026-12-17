@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SCRIPTGUARD — Every character matters</title>
+  <meta name="description" content="SCRIPTGUARD is local-first multilingual document integrity and publishing QA. It checks the Unicode, shaping, fonts, PDF text layer, and rendered pages of an exported document — with deterministic evidence and real measured timings.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f8f3e8">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="SCRIPTGUARD — back to top">
+        <svg class="brand-mark" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true" focusable="false">
+          <rect width="64" height="64" rx="14" fill="#1d1915"/>
+          <g fill="#e5b97f">
+            <circle cx="20" cy="20" r="4"/><circle cx="32" cy="20" r="4"/><circle cx="44" cy="20" r="4"/>
+            <circle cx="20" cy="32" r="4"/><circle cx="44" cy="32" r="4"/>
+            <circle cx="20" cy="44" r="4"/><circle cx="32" cy="44" r="4"/><circle cx="44" cy="44" r="4"/>
+          </g>
+          <circle cx="32" cy="32" r="5.5" fill="#c07a2c"/>
+        </svg>
+        <span class="brand-word">SCRIPTGUARD</span>
+      </a>
+      <nav class="site-nav" aria-label="Page sections">
+        <a href="#why">Why</a>
+        <a href="#checks">Checks</a>
+        <a href="#pipeline">Pipeline</a>
+        <a href="#measure">Timings</a>
+        <a href="#reports">Reports</a>
+        <a href="#run">Run it</a>
+        <a href="#limits">Limits</a>
+      </nav>
+      <a class="btn btn-ink btn-small header-cta" href="https://github.com/Parrot-tries/scriptguard" rel="noopener">GitHub</a>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Multilingual document integrity &amp; publishing QA</p>
+          <h1 id="hero-title">Every character matters.<span class="hero-accent">Especially the ones you cannot see.</span></h1>
+          <p class="lead">SCRIPTGUARD verifies what a document actually contains after export: the code points in the PDF text layer, the Unicode and invisible characters, the clusters a shaper can form, the fonts embedded in the file, and whether the rendered page still matches the source you signed off on.</p>
+          <div class="btn-row">
+            <a class="btn btn-ember" href="#measure">See the measured timings</a>
+            <a class="btn btn-paper" href="#checks">What it checks</a>
+            <a class="btn btn-text" href="#run">Run it locally</a>
+          </div>
+          <dl class="hero-facts">
+            <div><dt>Checks</dt><dd>9, each evidence-backed</dd></div>
+            <div><dt>Pipeline</dt><dd>Deterministic, no model verdicts</dd></div>
+            <div><dt>Measured</dt><dd><span data-bind="hero-scenarios">8</span> fixtures × <span data-bind="runs">7</span> runs</dd></div>
+          </dl>
+        </div>
+
+        <div class="hero-visual">
+          <article class="specimen" aria-label="Specimen report from the altered fixture">
+            <div class="specimen-bar">
+              <span class="specimen-file"><span class="specimen-dots" aria-hidden="true"></span>fixtures/pdf/nepali_altered.pdf</span>
+              <span class="pill fail">FAIL · exit 1</span>
+            </div>
+            <div class="specimen-body">
+              <ul class="specimen-checks">
+                <li>
+                  <span class="pill pass">PASS</span>
+                  <div><code>extraction</code><p>61 characters decoded from nepali_clean.txt</p></div>
+                </li>
+                <li>
+                  <span class="pill pass">PASS</span>
+                  <div><code>unicode</code><p>NFC stable · no replacement characters</p></div>
+                </li>
+                <li>
+                  <span class="pill pass">PASS</span>
+                  <div><code>shaping</code><p>32 clusters · 29 distinct forms · 42 glyphs</p></div>
+                </li>
+                <li>
+                  <span class="pill pass">PASS</span>
+                  <div><code>pdf_fonts</code><p>2 of 2 used font resources embedded</p></div>
+                </li>
+                <li class="is-flag">
+                  <span class="pill fail">FAIL</span>
+                  <div><code>comparison</code><p>1 code point missing from the PDF text layer</p></div>
+                </li>
+                <li>
+                  <span class="pill nt">NOT TESTED</span>
+                  <div><code>visual_regression</code><p>optional check · no reference image supplied</p></div>
+                </li>
+              </ul>
+
+              <div class="specimen-finding">
+                <div class="finding-head">
+                  <span class="pill fail">FAIL</span>
+                  <code>comparison</code>
+                  <span class="finding-code">extracted-text-mismatch</span>
+                </div>
+                <p class="finding-message">Extracted PDF text differs from the source in 1 code point(s): 0 inserted, 1 deleted, 0 substituted.</p>
+                <p class="finding-evidence"><span>line 1 → 1 (delete)</span> <code>source='े' extracted=''</code> <span>U+0947 DEVANAGARI VOWEL SIGN E</span></p>
+              </div>
+            </div>
+            <dl class="specimen-stats">
+              <div><dt>CLI median</dt><dd data-bind="hero-cli">2.49 s</dd></div>
+              <div><dt>Pipeline median</dt><dd data-bind="hero-pipeline">86 ms</dd></div>
+              <div><dt>Exit code</dt><dd>1</dd></div>
+            </dl>
+          </article>
+          <p class="specimen-note">From the checked-in altered fixture. Hero figures are bound from the measurements embedded in this page — generated <span data-bind="hero-generated">17 Dec 2026</span>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why -->
+    <section class="section section-band" id="why" aria-labelledby="why-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Why this exists</p>
+            <h2 id="why-title">A PDF can look right and still be wrong.</h2>
+          </div>
+          <p class="lead">Word processors and viewers show the rendered page. They rarely show the code points, cmap coverage, or text-layer diffs underneath it. Four ways a document breaks silently:</p>
+        </div>
+
+        <div class="why-grid">
+          <article class="why-card">
+            <span class="why-num">01</span>
+            <h3>A dropped vowel sign</h3>
+            <p>The altered fixture's PDF looks right on screen, but its text layer carries 60 of the source's 61 code points. One Devanagari vowel sign is gone, so copy, search, and screen readers receive a different word.</p>
+            <p class="exhibit"><span>observed</span> 61 → 60 code points · comparison FAIL · U+0947 deleted</p>
+          </article>
+          <article class="why-card">
+            <span class="why-num">02</span>
+            <h3>A font that never traveled</h3>
+            <p>When a PDF references a font program it did not embed, every reader substitutes its own. Conjuncts and matras can re-shape differently on each machine — or collapse into missing-glyph boxes.</p>
+            <p class="exhibit"><span>checked by</span> pdf_fonts · embedding flags, cmap coverage, parsed programs</p>
+          </article>
+          <article class="why-card">
+            <span class="why-num">03</span>
+            <h3>Characters you cannot see</h3>
+            <p>ZWJ, ZWNJ, soft hyphens, bidi controls, and non-breaking spaces are invisible on the page yet change how text extracts, searches, and renders. A visual skim will never catch them.</p>
+            <p class="exhibit"><span>checked by</span> unicode · NFC/NFD, invisibles, combining marks, scripts</p>
+          </article>
+          <article class="why-card">
+            <span class="why-num">04</span>
+            <h3>The page that drifted</h3>
+            <p>Re-exports shift text blocks, clip a line at the margin, or overlap columns. Rasterizing at a fixed DPI and diffing against a signed-off page turns “looks fine” into a measured ratio.</p>
+            <p class="exhibit"><span>checked by</span> rendering + visual_regression · default 0.02 threshold</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Checks -->
+    <section class="section" id="checks" aria-labelledby="checks-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">What gets checked</p>
+            <h2 id="checks-title">Nine checks. Every verdict carries evidence.</h2>
+          </div>
+          <p class="lead">Each check returns a status, a human-readable summary, and structured evidence. A failure points at a check, a code, and the exact span — never at a hunch.</p>
+        </div>
+
+        <div class="checks-grid">
+          <article class="check-card">
+            <div class="check-top"><code class="check-id">extraction</code><span class="req">required</span></div>
+            <h3>Extraction fidelity</h3>
+            <p>Records which extractor ran and what came out: strict UTF-8 decode for TXT, paragraph text for DOCX, visible text for HTML with scripts and styles ignored, and the text layer PyMuPDF reads from a PDF. Encoding, method, bytes, character count, and whether OCR would be needed.</p>
+            <p class="exhibit"><span>evidence</span> method · encoding · characters · needs_ocr</p>
+          </article>
+          <article class="check-card">
+            <div class="check-top"><code class="check-id">unicode</code><span class="req">required</span></div>
+            <h3>Unicode integrity</h3>
+            <p>Measures normalization stability (NFC/NFD), replacement characters, bidi controls, invisible format characters, combining marks, code-point and grapheme-cluster counts, and script distribution across the document.</p>
+            <p class="exhibit"><span>evidence</span> codepoints · graphemes · invisibles · scripts</p>
+          </article>
+          <article class="check-card">
+            <div class="check-top"><code class="check-id">shaping</code><span class="req">required</span></div>
+            <h3>Devanagari shaping</h3>
+            <p>Runs HarfBuzz over real clusters with the bundled Noto Sans Devanagari and Noto Sans fonts: conjuncts, matras, viramas, ZWJ/ZWNJ, cluster occurrences, distinct forms, glyph counts, and missing glyphs.</p>
+            <p class="exhibit"><span>evidence</span> clusters · distinct forms · glyphs · missing</p>
+          </article>
+          <article class="check-card">
+            <div class="check-top"><code class="check-id">pdf_structure</code><span class="req">required · pdf</span></div>
+            <h3>PDF structure</h3>
+            <p>Parses page count, media boxes and geometry, encryption, metadata, and text-layer presence. Image-only pages that would need OCR are flagged instead of being read as empty or guessed at.</p>
+            <p class="exhibit"><span>evidence</span> page count · geometry · encryption · needs_ocr</p>
+          </article>
+          <article class="check-card">
+            <div class="check-top"><code class="check-id">pdf_fonts</code><span class="req">required · pdf</span></div>
+            <h3>Fonts &amp; embedding</h3>
+            <p>Inspects every used font resource: whether its program is embedded and parses, cmap coverage, embedding flags, family, and the code points each font was actually asked to draw.</p>
+            <p class="exhibit"><span>evidence</span> embedded · parses · cmap · used codepoints</p>
+          </article>
+          <article class="check-card">
+            <div class="check-top"><code class="check-id">pdf_text</code><span class="req">required · pdf</span></div>
+            <h3>PDF text layer</h3>
+            <p>Counts what the text layer actually yields on each page and whether it is readable and internally consistent — before that text is compared against the source you authored.</p>
+            <p class="exhibit"><span>evidence</span> characters per page · readable layer</p>
+          </article>
+          <article class="check-card">
+            <div class="check-top"><code class="check-id">comparison</code><span class="req">required · pair</span></div>
+            <h3>Codepoint comparison</h3>
+            <p>Diffs the authored source against the PDF text layer at code-point and grapheme level: inserted, deleted, and substituted counts, plus what normalization, line endings, or whitespace reflow explain — with the exact span for each difference.</p>
+            <p class="exhibit"><span>evidence</span> inserted · deleted · substituted · nfc_equal</p>
+          </article>
+          <article class="check-card">
+            <div class="check-top"><code class="check-id">rendering</code><span class="req">required · pdf</span></div>
+            <h3>Rendered pages</h3>
+            <p>Rasterizes page previews at a controlled DPI (default 96, bounded 48–200), records dimensions, and flags text blocks that clip outside the page rectangle or overlap one another.</p>
+            <p class="exhibit"><span>evidence</span> pages rendered · DPI · clipping · overlap</p>
+          </article>
+          <article class="check-card">
+            <div class="check-top"><code class="check-id">visual_regression</code><span class="req optional">optional</span></div>
+            <h3>Reference image diff</h3>
+            <p>Compares rendered page 1 against a reference PNG or JPEG you supply, records the changed-pixel ratio against the threshold (default 0.02), and writes a highlighted diff image when asked.</p>
+            <p class="exhibit"><span>evidence</span> changed_pixel_ratio · threshold · diff overlay</p>
+          </article>
+        </div>
+
+        <div class="ladder" aria-label="Verdict precedence">
+          <div class="ladder-status">
+            <div class="ladder-item"><span class="pill fail">FAIL</span><p>The check ran and found a concrete integrity break, such as deleted code points.</p></div>
+            <div class="ladder-item"><span class="pill warn">WARNING</span><p>The check ran and found a review-worthy difference.</p></div>
+            <div class="ladder-item"><span class="pill nt">NOT TESTED</span><p>Required input or capability is missing; the reason is recorded, never guessed.</p></div>
+            <div class="ladder-item"><span class="pill pass">PASS</span><p>The check ran and produced no integrity problem.</p></div>
+          </div>
+          <div class="ladder-note">
+            <p><strong>Precedence:</strong> overall status is the highest of <code>FAIL</code> &gt; <code>WARNING</code> &gt; required <code>NOT_TESTED</code> &gt; <code>PASS</code>.</p>
+            <p><strong>Completeness:</strong> <code>complete</code> is false when a required check could not run. An optional <code>visual_regression</code> warning raises the status to <code>WARNING</code> without clearing <code>complete</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pipeline -->
+    <section class="section section-band" id="pipeline" aria-labelledby="pipeline-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">How a run flows</p>
+            <h2 id="pipeline-title">From two files to an evidence-backed verdict.</h2>
+          </div>
+          <p class="lead">The CLI and the HTTP API call the same Python pipeline. Nothing is executed from the document, no PDF is synthesized, and unsupported checks stay unsupported instead of approximated.</p>
+        </div>
+
+        <div class="pipeline-grid">
+          <ol class="steps">
+            <li>
+              <span class="step-num">1</span>
+              <div>
+                <h3>Validate the pairing</h3>
+                <p>Role combinations and file signatures are checked before a run or job directory exists. A TXT/DOCX/HTML primary pairs with an optional rendered PDF and reference image; a PDF primary pairs with an optional independent TXT/DOCX/HTML source. A reference image always needs a PDF to render, and a second PDF is never accepted as a source.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">2</span>
+              <div>
+                <h3>Ingest &amp; extract</h3>
+                <p>Strict UTF-8 decode for TXT, paragraph text for DOCX, visible text for HTML with scripts and styles ignored, and PyMuPDF's text layer for PDF. The report records extractor, encoding, byte size, character count, and whether the document needs OCR.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">3</span>
+              <div>
+                <h3>Unicode &amp; shaping</h3>
+                <p>NFC/NFD stability, replacement characters, bidi controls, invisible format characters, combining marks, grapheme clusters, and script distribution — then HarfBuzz cluster shaping with the bundled Noto fonts and explicit missing-glyph evidence.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">4</span>
+              <div>
+                <h3>PDF, fonts &amp; pages</h3>
+                <p>Embedded font programs, cmaps, embedding flags, and the code points each font was asked to draw; pages rasterized at the configured DPI; clipped or overlapping text blocks observed; and an optional pixel diff against a supplied reference image.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">5</span>
+              <div>
+                <h3>Compare &amp; report</h3>
+                <p>An exact source-vs-extracted diff classified into inserted, deleted, substituted, normalization-only, line-ending-only, and reflow-only changes. Findings carry a check id, code, severity, evidence spans, and a recommended action; reports export as JSON, HTML, or a plain summary.</p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="stack">
+            <article class="panel-card">
+              <h3>Inside the workspace</h3>
+              <p>The Next.js 15.5 workspace on <code>:3200</code> rewrites <code>/api/*</code> to a FastAPI service on <code>127.0.0.1:8901</code>. SQLite stores analyses, settings, and migrations; each run gets <code>data/jobs/&lt;id&gt;/</code> for inputs, extracted texts, page previews, and the report. Background worker threads execute the same pipeline as the CLI.</p>
+              <ul class="endpoints">
+                <li><code>POST /api/analyses</code><span>202 · queue a multipart upload</span></li>
+                <li><code>GET /api/analyses/{id}</code><span>state, report, texts, pages · include_texts=false trims</span></li>
+                <li><code>GET /api/analyses</code><span>paginated history · limit, offset, status</span></li>
+                <li><code>POST /api/analyses/{id}/cancel</code><span>200 while queued/running · 409 otherwise</span></li>
+                <li><code>DELETE /api/analyses/{id}</code><span>204 · remove database row + job directory · 409 if state forbids</span></li>
+                <li><code>GET /api/analyses/{id}/report</code><span>?format=json|html|summary · 409 until completed</span></li>
+                <li><code>GET /api/analyses/{id}/pages/{filename}</code><span>page-NNN.png or diff-page-NNN.png · validated name</span></li>
+                <li><code>POST /api/compare</code><span>text-to-text diff without a PDF</span></li>
+                <li><code>GET · PUT /api/settings</code><span>bounded local settings</span></li>
+                <li><code>GET /api/openapi.json</code><span>schema · interactive docs at /api/docs</span></li>
+              </ul>
+              <p class="panel-foot">Errors share one envelope: <code>{"error": {"code", "message", "details"}}</code>. Status codes: 202 accepted · 400 invalid pairing · 404 unknown · 409 state conflict · 413 too large · 415 unsupported format · 422 validation or extraction · 503 unhealthy.</p>
+            </article>
+
+            <article class="panel-card">
+              <h3>Bounded by defaults</h3>
+              <div class="table-scroll">
+                <table class="settings-table">
+                  <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Allowed</th></tr></thead>
+                  <tbody>
+                    <tr><td>Render DPI</td><td><code>96</code></td><td>48–200</td></tr>
+                    <tr><td>Preview pages</td><td><code>10</code></td><td>1–50</td></tr>
+                    <tr><td>Analysis timeout</td><td><code>120 s</code></td><td>5–600 s</td></tr>
+                    <tr><td>Upload ceiling</td><td><code>20 MB</code></td><td>1–100 MB per file</td></tr>
+                    <tr><td>Reference diff threshold</td><td><code>0.02</code></td><td>0–1 (ratio)</td></tr>
+                    <tr><td>Worker threads</td><td><code>1</code></td><td>1–4</td></tr>
+                    <tr><td>Fonts</td><td><code>bundled dir</code></td><td>Noto Sans Devanagari + Noto Sans</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="panel-card">
+              <h3>Seven packages, one deterministic core</h3>
+              <ul class="pkg-list">
+                <li><code>scriptguard_core</code><span>models, settings, errors, JSON/HTML/summary reporting</span></li>
+                <li><code>scriptguard_unicode</code><span>normalization, grapheme/diff comparison, HarfBuzz shaping</span></li>
+                <li><code>scriptguard_document</code><span>ingestion, pipeline, font inspection</span></li>
+                <li><code>scriptguard_rendering</code><span>MuPDF rasterization, visual diff</span></li>
+                <li><code>scriptguard_api</code><span>FastAPI, SQLite, worker threads</span></li>
+                <li><code>scriptguard_cli</code><span>inspect, report, compare, fonts, version</span></li>
+                <li><code>apps/web</code><span>Next.js 15.5 workspace, React 19, Tailwind</span></li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Measure -->
+    <section class="section measure" id="measure" aria-labelledby="measure-title">
+      <div class="container">
+        <div class="section-head measure-head">
+          <div>
+            <p class="eyebrow eyebrow-light">Real timings, measured on this machine</p>
+            <h2 id="measure-title">Measured, not marketed.</h2>
+          </div>
+          <p class="lead">Every figure on this page is produced by <code>scripts/measure_timings.py</code> running the checked-in fixtures on the machine that built this landing page. Each scenario records <span data-bind="runs">7</span> measured runs after <span data-bind="warmups">2</span> discarded warm-ups, twice over: once as a fresh end-to-end CLI process, once as an in-process pipeline call with stage checkpoints. The dataset is embedded in this binary at build time and served at <code>/api/timings</code>. No number here is typed by hand.</p>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card">
+            <p class="stat-label">Median CLI wall clock</p>
+            <p class="stat-value" data-bind="stat-cli-median">2.78 s</p>
+            <p class="stat-sub">median of the <span data-bind="stat-scenarios">8</span> scenario medians</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-label">Median in-process pipeline</p>
+            <p class="stat-value" data-bind="stat-pipeline-median">121 ms</p>
+            <p class="stat-sub"><span data-bind="stat-ratio">4.4%</span> of CLI wall clock — start-up dominates</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-label">Fastest scenario</p>
+            <p class="stat-value" data-bind="stat-fastest">2.18 s</p>
+            <p class="stat-sub"><span data-bind="stat-fastest-title">PDF + reference source</span> · CLI median</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-label">Slowest scenario</p>
+            <p class="stat-value" data-bind="stat-slowest">6.33 s</p>
+            <p class="stat-sub"><span data-bind="stat-slowest-title">Clean TXT + PDF</span> · CLI median</p>
+          </div>
+        </div>
+
+        <dl class="env-strip">
+          <div>
+            <dt>Machine</dt>
+            <dd data-bind="env-os">Windows 11 · build 10.0.26300 · AMD64</dd>
+            <dd class="env-sub" data-bind="env-cpu">12th Gen Intel(R) Core(TM) i5-12450HX · 12 logical CPUs · 15.7 GB RAM</dd>
+          </div>
+          <div>
+            <dt>Runtime</dt>
+            <dd data-bind="env-python">CPython 3.12.10 · scriptguard 0.1.0</dd>
+            <dd class="env-sub" data-bind="env-settings">96 DPI · 10 preview pages · 120 s timeout · 20 MB upload · 0.02 diff threshold · summary output</dd>
+          </div>
+          <div>
+            <dt>Dataset</dt>
+            <dd><code data-bind="dataset-schema">scriptguard.timings.v1</code></dd>
+            <dd class="env-sub">Generated <span data-bind="env-generated">2026-12-17 02:50 UTC</span> · <span data-bind="stat-runs">7</span> runs + <span data-bind="warmups">2</span> warm-ups</dd>
+          </div>
+        </dl>
+
+        <div class="protocol-grid">
+          <div class="protocol-card"><h3>End-to-end CLI</h3><p data-bind="protocol-cli">Fresh subprocess per run: python -m scriptguard_cli inspect &lt;fixtures&gt; --format summary. Wall clock runs from process launch to exit and includes Python start-up, imports, argument parsing, pipeline, summary formatting, and temp-dir cleanup.</p></div>
+          <div class="protocol-card"><h3>In-process pipeline</h3><p data-bind="protocol-pipeline">In-process run_pipeline() over the same fixture payload with default Settings(). Wall clock wraps the call only; stage durations are checkpoint deltas. It excludes interpreter start-up and report formatting.</p></div>
+          <div class="protocol-card"><h3>Warm-ups &amp; runs</h3><p><span data-bind="protocol-warmups">Discarded runs before measurement warm the OS file cache and Python bytecode.</span> Each scenario executes 2 full warm-up cycles (one process + pipeline each), then records <span data-bind="runs">7</span> measured runs.</p></div>
+          <div class="protocol-card"><h3>Statistics</h3><p data-bind="protocol-statistics">Median, mean, min, max, p95 (linear interpolation), and sample standard deviation across measured runs. Every run’s exit code and status is verified against fixtures/expected/manifest.json before it is accepted.</p></div>
+        </div>
+
+        <div class="measure-card charts-card">
+          <div class="card-head">
+            <h3>Every scenario, both ways</h3>
+            <div class="legend" aria-hidden="true">
+              <span class="key"><i class="swatch swatch-cli"></i>CLI wall clock · median</span>
+              <span class="key"><i class="swatch swatch-p95"></i>p95 marker</span>
+              <span class="key"><i class="swatch swatch-pipe"></i>in-process pipeline · median</span>
+            </div>
+          </div>
+          <div class="charts">
+            <div class="chart-block">
+              <h4>End-to-end CLI <span>fresh Python process → summary → exit</span></h4>
+              <ol id="cli-chart" class="bar-list" aria-label="CLI median wall clock by scenario"></ol>
+            </div>
+            <div class="chart-block">
+              <h4>In-process pipeline <span>run_pipeline() only · interpreter warm</span></h4>
+              <ol id="pipeline-chart" class="bar-list" aria-label="In-process pipeline median by scenario"></ol>
+            </div>
+          </div>
+          <p class="chart-note">CLI bars share one linear scale; pipeline bars share their own, because interpreter start-up dominates end-to-end wall clock. Press any row to inspect that scenario below. The raw runs — including outliers — are kept in the dataset and shown in the explorer.</p>
+        </div>
+        <noscript><p class="noscript">The interactive charts and scenario explorer need JavaScript. The full measured dataset is always available at <a href="/timings.json">/timings.json</a>.</p></noscript>
+
+        <div class="measure-card explorer" id="scenario-explorer">
+          <div class="explorer-tabs" role="tablist" aria-label="Measured scenarios" id="scenario-tabs"></div>
+          <div class="explorer-panel" id="scenario-panel" role="tabpanel" tabindex="0">
+            <div class="explorer-main">
+              <div class="explorer-head">
+                <div>
+                  <h3 id="sc-title">Measured scenarios</h3>
+                  <p id="sc-blurb" class="explorer-blurb">Choose a scenario tab to inspect its inputs, checks, stage breakdown, and raw runs.</p>
+                </div>
+                <div class="explorer-verdict">
+                  <span id="sc-pill" class="pill nt">—</span>
+                  <span id="sc-exit" class="mono-chip">exit —</span>
+                </div>
+              </div>
+              <dl class="fact-row" id="sc-facts"></dl>
+              <h4 class="mini-head">Inputs</h4>
+              <ul id="sc-inputs" class="input-list"></ul>
+              <h4 class="mini-head">Nine checks</h4>
+              <ul id="sc-checks" class="check-matrix"></ul>
+            </div>
+            <div class="explorer-side">
+              <h4 class="mini-head">Wall clock distribution <span>milliseconds</span></h4>
+              <div class="table-scroll"><table id="sc-stats" class="stat-table"></table></div>
+              <h4 class="mini-head">Pipeline stages <span>median ms per checkpoint delta</span></h4>
+              <ol id="sc-stages" class="stage-list"></ol>
+              <details class="raw-runs" id="sc-raw-wrap">
+                <summary>Raw measured runs</summary>
+                <div id="sc-raw"></div>
+              </details>
+            </div>
+          </div>
+        </div>
+
+        <p class="dataset-links">Raw dataset: <a href="/timings.json">/timings.json</a> · <a href="/api/timings">/api/timings</a> · health <a href="/healthz">/healthz</a> · regenerate with <code>.\.venv\Scripts\python.exe scripts/measure_timings.py --runs 7 --warmups 2</code></p>
+      </div>
+    </section>
+
+    <!-- Reports -->
+    <section class="section" id="reports" aria-labelledby="reports-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Real reports</p>
+            <h2 id="reports-title">The same pipeline, two outcomes.</h2>
+          </div>
+          <p class="lead">Both captures come from the checked-in Nepali fixtures: one clean export, and one whose PDF text layer lost a single Devanagari vowel sign. Click a capture to open it full size.</p>
+        </div>
+
+        <div class="reports-grid">
+          <figure class="shot">
+            <div class="shot-bar"><span class="shot-dots" aria-hidden="true"></span><span>report-clean.png</span><span class="pill pass">PASS · 0 findings</span></div>
+            <a href="/screenshots/report-clean.png" target="_blank" rel="noopener" aria-label="Open the clean report screenshot full size">
+              <img src="/screenshots/report-clean.png" alt="SCRIPTGUARD workspace report for the clean Nepali fixture: PASS, 0 findings, 61 extracted characters matched, visual regression not tested" width="1440" height="1000" loading="lazy">
+            </a>
+            <figcaption><strong>Clean pair.</strong> PASS with 0 findings. The text layer yields all 61 characters from the source, shaping resolves 32 cluster occurrences with no missing glyphs, both font resources are embedded, and the optional reference-image check is recorded as <code>NOT TESTED</code> because none was supplied.</figcaption>
+          </figure>
+
+          <figure class="shot">
+            <div class="shot-bar"><span class="shot-dots" aria-hidden="true"></span><span>report-altered.png</span><span class="pill fail">FAIL · 1 finding</span></div>
+            <a href="/screenshots/report-altered.png" target="_blank" rel="noopener" aria-label="Open the altered report screenshot full size">
+              <img src="/screenshots/report-altered.png" alt="SCRIPTGUARD workspace report for the altered Nepali fixture: FAIL with one finding in the comparison check for a deleted code point" width="1440" height="1000" loading="lazy">
+            </a>
+            <figcaption><strong>Altered pair.</strong> FAIL with one finding in <code>comparison</code>. Every other executed check passes — the page and its fonts look fine. The report names the exact deleted code point on line 1 instead of describing a vague suspicion.</figcaption>
+          </figure>
+        </div>
+
+        <div class="anatomy">
+          <div class="anatomy-copy">
+            <p class="eyebrow">One finding, fully traceable</p>
+            <h3>Anatomy of the altered report</h3>
+            <p class="anatomy-message">“Extracted PDF text differs from the source in 1 code point(s): 0 inserted, 1 deleted, 0 substituted.”</p>
+            <p>Check <code>comparison</code> · code <code>extracted-text-mismatch</code> · severity <code>FAIL</code>. The finding’s evidence includes the exact line span, the character that disappeared, and the NFC-equality result, so you can open the source side by side with the PDF text layer.</p>
+            <p class="anatomy-span"><span>line 1 → 1 (delete)</span> <code>source='े' extracted=''</code> <span>U+0947 DEVANAGARI VOWEL SIGN E</span></p>
+          </div>
+          <div class="anatomy-evidence">
+            <table>
+              <caption>Finding evidence, verbatim from the report</caption>
+              <tbody>
+                <tr><th scope="row">source_codepoints</th><td><code>61</code></td></tr>
+                <tr><th scope="row">extracted_codepoints</th><td><code>60</code></td></tr>
+                <tr><th scope="row">inserted</th><td><code>0</code></td></tr>
+                <tr><th scope="row">deleted</th><td><code>1</code></td></tr>
+                <tr><th scope="row">substituted</th><td><code>0</code></td></tr>
+                <tr><th scope="row">nfc_equal</th><td><code>false</code></td></tr>
+                <tr><th scope="row">line 1 → 1 (delete)</th><td><code>source='े' extracted=''</code></td></tr>
+              </tbody>
+            </table>
+            <p class="anatomy-foot">On this fixture <code>extraction</code>, <code>unicode</code>, <code>shaping</code>, <code>pdf_structure</code>, <code>pdf_fonts</code>, <code>pdf_text</code>, and <code>rendering</code> all PASS. <code>visual_regression</code> is NOT TESTED (optional, no reference image). One deleted character decides the verdict.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Run it -->
+    <section class="section section-band" id="run" aria-labelledby="run-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Run it yourself</p>
+            <h2 id="run-title">Local-first. A CLI, an API, and one Rust binary.</h2>
+          </div>
+          <p class="lead">The Python engine does the analysis; the workspace and CLI are clients of the same deterministic pipeline; this landing page is a standalone Rust + Axum server that embeds every asset and the measured dataset.</p>
+        </div>
+
+        <div class="run-grid">
+          <div class="stack">
+            <article class="panel-card run-card">
+              <div class="run-card-head">
+                <h3>Command line</h3>
+                <button class="copy-btn" type="button" data-copy="code-cli" aria-label="Copy CLI example">Copy</button>
+              </div>
+              <pre class="code-block" id="code-cli"><code>scriptguard inspect fixtures/text/nepali_clean.txt `
+  --rendered-pdf fixtures/pdf/clean_noto.pdf `
+  --reference-image fixtures/reference/clean_page_001.png `
+  --out artifacts --format json</code></pre>
+              <p>Install with <code>pip install -e ".[dev]"</code>. <code>inspect</code> prints a summary, JSON, or HTML report; <code>report</code> always writes a file; <code>compare</code> diffs two UTF-8 texts (optionally normalization-aware); <code>fonts</code> inspects a PDF, TTF, or OTF; <code>version</code> prints the engine version. <code>--format summary</code> is the default used for the timings above.</p>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead><tr><th scope="col">Exit</th><th scope="col">Meaning</th><th scope="col">How to use it</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>0</code></td><td>PASS</td><td>Publish — every required check ran and passed.</td></tr>
+                    <tr><td><code>1</code></td><td>FAIL</td><td>Block — a concrete integrity break was found.</td></tr>
+                    <tr><td><code>2</code></td><td>WARNING</td><td>Review — a review-worthy difference was found.</td></tr>
+                    <tr><td><code>3</code></td><td>NOT TESTED</td><td>Incomplete — a required check could not run; never passes silently.</td></tr>
+                    <tr><td><code>64</code></td><td>Usage error</td><td>Bad flags or arguments.</td></tr>
+                    <tr><td><code>65</code></td><td>Input / data error</td><td>Missing file, invalid pairing, or unreadable document.</td></tr>
+                    <tr><td><code>70</code></td><td>Internal error</td><td>Unexpected engine failure.</td></tr>
+                    <tr><td><code>130</code></td><td>Interrupted</td><td>Run cancelled from the keyboard.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+
+          <div class="stack">
+            <article class="panel-card run-card">
+              <h3>Workspace, two processes</h3>
+              <div class="code-wrap">
+                <button class="copy-btn" type="button" data-copy="code-workspace" aria-label="Copy workspace commands">Copy</button>
+                <pre class="code-block" id="code-workspace"><code># terminal 1 — API + worker (127.0.0.1:8901)
+.\.venv\Scripts\scriptguard-api.exe
+
+# terminal 2 — production web build (127.0.0.1:3200)
+npm run start:web</code></pre>
+              </div>
+              <p>The workspace provides overview, upload, analysis history, tabbed reports (overview, Unicode, shaping, fonts, diff, pages), settings, and docs. Interactive API docs live at <code>127.0.0.1:8901/api/docs</code>; SQLite and job files stay under <code>SCRIPTGUARD_DATA_DIR</code> (default <code>./data</code>).</p>
+            </article>
+
+            <article class="panel-card run-card">
+              <h3>API in one call</h3>
+              <div class="code-wrap">
+                <button class="copy-btn" type="button" data-copy="code-api" aria-label="Copy API example">Copy</button>
+                <pre class="code-block" id="code-api"><code>curl -X POST http://127.0.0.1:8901/api/analyses \
+  -F "document=@fixtures/text/nepali_clean.txt" \
+  -F "rendered_pdf=@fixtures/pdf/clean_noto.pdf"
+# 202 Accepted → poll GET /api/analyses/{id}
+# report → GET /api/analyses/{id}/report?format=summary</code></pre>
+              </div>
+              <p>Multipart fields: <code>document</code> (required), <code>rendered_pdf</code>, <code>reference_document</code>, <code>reference_image</code>. Invalid role combinations are rejected with <code>400</code> before a job directory is created; files are capped by the configured upload ceiling.</p>
+            </article>
+
+            <article class="panel-card run-card">
+              <h3>Regenerate the timings</h3>
+              <div class="code-wrap">
+                <button class="copy-btn" type="button" data-copy="code-timings" aria-label="Copy timings command">Copy</button>
+                <pre class="code-block" id="code-timings"><code>.\.venv\Scripts\python.exe scripts/measure_timings.py --runs 7 --warmups 2
+# writes landing/web/timings.json (scriptguard.timings.v1)</code></pre>
+              </div>
+              <p>The script reruns every scenario against the checked-in fixtures, asserts each CLI exit code and pipeline status against <code>fixtures/expected/manifest.json</code>, and rewrites the dataset this page embeds. It accepts <code>--only id1,id2</code>, <code>--runs</code>, <code>--warmups</code>, and <code>--out</code>.</p>
+            </article>
+
+            <article class="panel-card run-card">
+              <h3>Serve this page — Rust + Axum</h3>
+              <div class="code-wrap">
+                <button class="copy-btn" type="button" data-copy="code-rust" aria-label="Copy Rust landing commands">Copy</button>
+                <pre class="code-block" id="code-rust"><code>cargo run --release --manifest-path landing/Cargo.toml
+# http://127.0.0.1:3300 · /healthz · /api/timings
+# override bind: SCRIPTGUARD_LANDING_ADDR=127.0.0.1:3301</code></pre>
+              </div>
+              <p>One release binary embeds the HTML, CSS, JS, SVG favicon, report screenshots, and timing dataset with <code>include_str!</code> / <code>include_bytes!</code>. Responses carry a strict CSP (<code>default-src 'self'</code>, no inline script or style), <code>nosniff</code>, <code>DENY</code> framing, <code>no-referrer</code>, and a restrictive permissions policy. A PaaS <code>PORT</code> binds <code>0.0.0.0:$PORT</code>.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Limits -->
+    <section class="section" id="limits" aria-labelledby="limits-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Scope, stated plainly</p>
+            <h2 id="limits-title">What it will not pretend to do.</h2>
+          </div>
+          <p class="lead">A verification tool is only useful if its edges are visible. These limits are deliberate, documented, and repeated inside every report.</p>
+        </div>
+
+        <div class="limits-grid">
+          <article class="limit-card"><h3>No OCR</h3><p>Image-only PDFs are detected, marked as needing OCR, and left unread. Extraction-dependent checks report <code>NOT TESTED</code> instead of inventing characters.</p></article>
+          <article class="limit-card"><h3>No PDF generation</h3><p>The exported PDF must be supplied. LibreOffice and word processors are never invoked to fabricate one behind your back.</p></article>
+          <article class="limit-card"><h3>No semantic equivalence</h3><p>Diffing is exact at code-point and grapheme level. Paraphrases, reordered clauses, or “close enough” wording are not judged.</p></article>
+          <article class="limit-card"><h3>No model verdicts</h3><p>Every check is deterministic. No AI, confidence score, or synthetic benchmark decides whether a document is fine.</p></article>
+          <article class="limit-card"><h3>Shaping is not layout</h3><p>HarfBuzz shapes clusters with the bundled fonts; SCRIPTGUARD is not a paragraph layout engine or a full print-production preflight.</p></article>
+          <article class="limit-card"><h3>Visual scope</h3><p>Reference-image comparison covers the first page only, at the configured DPI. Page rasterization stops at the preview-page cap (10 by default).</p></article>
+          <article class="limit-card"><h3>Bounded collections</h3><p>Stored reports cap large collections — for example 80 unique shaped clusters and the diff list — while totals stay complete.</p></article>
+          <article class="limit-card"><h3>Single-user by design</h3><p>There is no built-in authentication or tenant isolation. The workspace is meant for loopback or an authenticated reverse proxy, not the open internet.</p></article>
+        </div>
+
+        <div class="unsupported">
+          <span class="unsupported-label">Checks each report lists as unsupported</span>
+          <code class="chip-unsupported">pdf-generation</code>
+          <code class="chip-unsupported">ocr</code>
+          <code class="chip-unsupported">font-substitution-trace</code>
+          <code class="chip-unsupported">semantic-equivalence</code>
+          <span class="unsupported-note">When a check cannot run, the reason is recorded in the report — never smoothed over with a guess.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta" aria-labelledby="cta-title">
+      <div class="container">
+        <div class="cta-panel">
+          <div>
+            <p class="eyebrow eyebrow-light">Evidence over vibes</p>
+            <h2 id="cta-title">Every character matters. Especially the ones you cannot see.</h2>
+            <p class="cta-lead">Point SCRIPTGUARD at the last PDF you shipped, gate your pipeline on its exit code, or read the source and regenerate the timings yourself.</p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn-ember" href="https://github.com/Parrot-tries/scriptguard" rel="noopener">SCRIPTGUARD on GitHub</a>
+            <a class="btn btn-ghost-light" href="#run">Run it locally</a>
+            <a class="btn btn-ghost-light" href="https://github.com/Parrot-tries/ghostcheck" rel="noopener">GHOSTCHECK, sibling project</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="brand brand-footer" href="#top" aria-label="SCRIPTGUARD — back to top">
+          <svg class="brand-mark" viewBox="0 0 64 64" width="26" height="26" aria-hidden="true" focusable="false">
+            <rect width="64" height="64" rx="14" fill="#1d1915"/>
+            <g fill="#e5b97f">
+              <circle cx="20" cy="20" r="4"/><circle cx="32" cy="20" r="4"/><circle cx="44" cy="20" r="4"/>
+              <circle cx="20" cy="32" r="4"/><circle cx="44" cy="32" r="4"/>
+              <circle cx="20" cy="44" r="4"/><circle cx="32" cy="44" r="4"/><circle cx="44" cy="44" r="4"/>
+            </g>
+            <circle cx="32" cy="32" r="5.5" fill="#c07a2c"/>
+          </svg>
+          <span class="brand-word">SCRIPTGUARD</span>
+        </a>
+        <p>Multilingual document integrity and publishing QA. MIT License. Bundled Noto fonts under the SIL Open Font License 1.1.</p>
+      </div>
+      <div>
+        <h4>Source &amp; docs</h4>
+        <ul>
+          <li><a href="https://github.com/Parrot-tries/scriptguard" rel="noopener">Repository</a></li>
+          <li><a href="https://github.com/Parrot-tries/scriptguard/blob/main/ARCHITECTURE.md" rel="noopener">Architecture</a></li>
+          <li><a href="https://github.com/Parrot-tries/scriptguard/blob/main/docs/CLI.md" rel="noopener">CLI reference</a></li>
+          <li><a href="https://github.com/Parrot-tries/scriptguard/blob/main/docs/API.md" rel="noopener">API reference</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>This page</h4>
+        <p>A standalone Rust + Axum server in <code>landing/</code>. HTML, CSS, JS, screenshots, favicon, and the measured dataset are embedded at build time; no remote scripts, styles, or fonts are loaded.</p>
+        <p class="footer-meta">Dataset <code data-bind="dataset-schema">scriptguard.timings.v1</code> · generated <span data-bind="env-generated">2026-12-17 02:50 UTC</span> · schema served at <a href="/api/timings">/api/timings</a>.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!--TIMINGS_DATA-->
+</body>
+</html>

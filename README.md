@@ -52,6 +52,25 @@ Overall status precedence: `FAIL` > `WARNING` > required `NOT_TESTED` > `PASS`. 
 | --- | --- |
 | ![Clean report](docs/screenshots/report-clean.png) | ![Altered report](docs/screenshots/report-altered.png) |
 
+## Rust landing page
+
+The portfolio landing page is a standalone **Rust + Axum** server in `landing/`. A single release binary embeds the HTML, CSS, JavaScript, favicon, report screenshots, and the measured timing dataset (`landing/web/timings.json`) at compile time — no filesystem reads per request and no remote fonts or scripts.
+
+```powershell
+cargo run --release --manifest-path landing/Cargo.toml
+# http://127.0.0.1:3300 · /healthz · /api/timings
+```
+
+Set `SCRIPTGUARD_LANDING_ADDR` (default `127.0.0.1:3300`) or a PaaS `PORT` (binds `0.0.0.0:$PORT`) to override the bind address. Responses carry a strict Content-Security-Policy (`default-src 'self'`), `nosniff`, `DENY` framing, `no-referrer`, same-origin opener and resource policies, `x-permitted-cross-domain-policies: none`, and a restrictive permissions policy. The page uses no inline scripts or styles and loads nothing from third-party origins.
+
+The timings on the page are real measurements of the checked-in fixtures, not estimates:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/measure_timings.py --runs 7 --warmups 2
+```
+
+Each scenario is measured twice — end-to-end CLI wall clock (`python -m scriptguard_cli inspect ... --format summary` in a fresh subprocess) and in-process `run_pipeline()` with per-stage checkpoints — after discarding two warm-up cycles. Every run's exit code and status is verified against `fixtures/expected/manifest.json`; the script rewrites `landing/web/timings.json` (schema `scriptguard.timings.v1`). The landing page shows medians, p95, raw runs, stage breakdowns, machine specs, and the measurement protocol, and the Rust server validates the dataset at startup and in its integration tests.
+
 ## Architecture summary
 
 ```
@@ -163,13 +182,23 @@ npm run build
 
 $env:PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH = "$env:LOCALAPPDATA\ms-playwright\chromium_headless_shell-1259\chrome-headless-shell-win64\chrome-headless-shell.exe"
 npm run test:e2e
+
+cargo test --manifest-path landing/Cargo.toml
+cargo build --release --manifest-path landing/Cargo.toml
 ```
 
-Verified on 2026-12-16:
+Verified on 2026-12-16 (engine + workspace):
 
 - `pytest`: **270 passed** (unit, API, database/worker, CLI, fixture pipeline), 1 third-party deprecation warning.
 - `next build`: **success** (8 routes).
 - Playwright: **12 passed**, covering upload validation, clean/altered/OCR pairings, PDF-primary, reference comparison, report tabs, downloads, history, settings, delete, and error states.
+
+Verified on 2026-12-17 (Rust landing page):
+
+- `cargo test --manifest-path landing/Cargo.toml`: **13 passed** (3 unit tests for address resolution + 10 HTTP integration tests for the embedded page, dataset validation, routes, content types, and security headers).
+- `cargo build --release --manifest-path landing/Cargo.toml`: **success** (single stripped release binary, ~1.5 MB).
+- Live server browser audit at 1440, 1024, 768, 390, and 360 px widths: 0 console errors, 0 page errors, 0 failed requests, no horizontal page overflow, anchor targets land flush below the sticky header, scenario tabs/charts/copy buttons work, and both report screenshots load.
+- `landing/web/timings.json` (`scriptguard.timings.v1`, generated `2026-12-17T02:50:25Z`): 8 scenarios × 7 measured runs after 2 discarded warm-ups; median CLI wall clock 2.78 s, median in-process pipeline 121 ms. Raw runs and per-stage checkpoints are preserved, including outliers.
 
 ## Limitations
 

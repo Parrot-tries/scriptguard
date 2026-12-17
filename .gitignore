@@ -31,6 +31,9 @@ blob-report/
 .vitest/
 *.log
 
+# Rust build output
+target/
+
 # Environment and editor state
 .env
 .env.local

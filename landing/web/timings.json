@@ -1,0 +1,801 @@
+{
+  "schema": "scriptguard.timings.v1",
+  "generated_at": "2026-12-17T02:50:25Z",
+  "engine": {
+    "name": "scriptguard",
+    "version": "0.1.0"
+  },
+  "environment": {
+    "os": "Windows 11",
+    "os_build": "10.0.26300",
+    "architecture": "AMD64",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX",
+    "logical_cpus": 12,
+    "memory_gb": 15.7,
+    "python": "3.12.10",
+    "python_implementation": "CPython",
+    "scriptguard": "0.1.0"
+  },
+  "settings": {
+    "render_dpi": 96,
+    "max_preview_pages": 10,
+    "timeout_seconds": 120,
+    "max_upload_mb": 20,
+    "reference_diff_threshold": 0.02,
+    "font_dir": "fixtures/fonts",
+    "output_format": "summary"
+  },
+  "protocol": {
+    "warmups_discarded": 2,
+    "measured_runs": 7,
+    "cli": "Fresh subprocess per run: python -m scriptguard_cli inspect <fixtures> --format summary. Wall clock from process launch to exit; stdout/stderr captured and discarded. Includes Python start-up, imports, argument parsing, pipeline, summary formatting, and temp-dir cleanup.",
+    "pipeline": "In-process run_pipeline() over the same fixture payload with default Settings(). Wall clock around the call only; excludes interpreter start-up and report formatting. Stage durations are deltas between pipeline checkpoints, median across runs.",
+    "warmups": "Discarded runs before measurement to warm the OS file cache and Python bytecode.",
+    "statistics": "Median, mean, min, max, p95 (linear interpolation), sample standard deviation across measured runs."
+  },
+  "totals": {
+    "scenarios": 8,
+    "fastest_cli_median_ms": 2178.23,
+    "slowest_cli_median_ms": 6328.22,
+    "median_cli_ms": 2777.18,
+    "median_pipeline_ms": 120.92
+  },
+  "stage_labels": {
+    "validate": "Validate inputs",
+    "ingest-primary": "Ingest source",
+    "ingest-rendered-pdf": "Ingest PDF",
+    "ingest-reference": "Ingest reference",
+    "extraction": "Extraction check",
+    "unicode": "Unicode analysis",
+    "shaping": "HarfBuzz shaping",
+    "pdf": "PDF structure + fonts",
+    "comparison": "Text comparison",
+    "rendering": "Rasterize + visual diff",
+    "finalize": "Finalize report"
+  },
+  "scenarios": [
+    {
+      "id": "clean_txt_pdf",
+      "title": "Clean TXT + PDF",
+      "blurb": "Authored Nepali TXT paired with its Noto-embedded exported PDF.",
+      "inputs": [
+        {
+          "role": "primary",
+          "path": "fixtures/text/nepali_clean.txt",
+          "bytes": 132
+        },
+        {
+          "role": "rendered_pdf",
+          "path": "fixtures/pdf/clean_noto.pdf",
+          "bytes": 25461
+        }
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "complete": true,
+      "checks": {
+        "extraction": "PASS",
+        "unicode": "PASS",
+        "shaping": "PASS",
+        "pdf_structure": "PASS",
+        "pdf_fonts": "PASS",
+        "pdf_text": "PASS",
+        "comparison": "PASS",
+        "rendering": "PASS",
+        "visual_regression": "NOT_TESTED"
+      },
+      "findings_count": 0,
+      "extracted_chars": 61,
+      "primary_script": "Devanagari",
+      "cli": {
+        "runs_ms": [
+          11109.25,
+          4444.03,
+          6047.97,
+          6831.66,
+          6328.22,
+          7007.39,
+          3448.83
+        ],
+        "min_ms": 3448.83,
+        "median_ms": 6328.22,
+        "mean_ms": 6459.62,
+        "p95_ms": 9878.69,
+        "max_ms": 11109.25,
+        "stdev_ms": 2428.02
+      },
+      "pipeline": {
+        "runs_ms": [
+          408.65,
+          309.11,
+          213.74,
+          354.75,
+          210.9,
+          139.56,
+          94.57
+        ],
+        "min_ms": 94.57,
+        "median_ms": 213.74,
+        "mean_ms": 247.33,
+        "p95_ms": 392.48,
+        "max_ms": 408.65,
+        "stdev_ms": 114.59
+      },
+      "startup_overhead_median_ms": 6114.48,
+      "stage_order": [
+        "validate",
+        "ingest-primary",
+        "ingest-rendered-pdf",
+        "extraction",
+        "unicode",
+        "shaping",
+        "pdf",
+        "comparison",
+        "rendering",
+        "finalize"
+      ],
+      "stages_ms": {
+        "validate": 1.73,
+        "ingest-primary": 0.1,
+        "ingest-rendered-pdf": 20.91,
+        "extraction": 0.14,
+        "unicode": 1.96,
+        "shaping": 73.77,
+        "pdf": 0.2,
+        "comparison": 0.77,
+        "rendering": 103.82,
+        "finalize": 8.67
+      },
+      "pipeline_share_of_cli_pct": 3.4
+    },
+    {
+      "id": "altered_extraction",
+      "title": "Altered PDF",
+      "blurb": "Same TXT, exported PDF whose text layer lost one Devanagari vowel sign.",
+      "inputs": [
+        {
+          "role": "primary",
+          "path": "fixtures/text/nepali_clean.txt",
+          "bytes": 132
+        },
+        {
+          "role": "rendered_pdf",
+          "path": "fixtures/pdf/nepali_altered.pdf",
+          "bytes": 25482
+        }
+      ],
+      "status": "FAIL",
+      "exit_code": 1,
+      "complete": true,
+      "checks": {
+        "extraction": "PASS",
+        "unicode": "PASS",
+        "shaping": "PASS",
+        "pdf_structure": "PASS",
+        "pdf_fonts": "PASS",
+        "pdf_text": "PASS",
+        "comparison": "FAIL",
+        "rendering": "PASS",
+        "visual_regression": "NOT_TESTED"
+      },
+      "findings_count": 1,
+      "extracted_chars": 61,
+      "primary_script": "Devanagari",
+      "cli": {
+        "runs_ms": [
+          2593.55,
+          2804.27,
+          2606.21,
+          2220.0,
+          2227.3,
+          2246.4,
+          2487.92
+        ],
+        "min_ms": 2220.0,
+        "median_ms": 2487.92,
+        "mean_ms": 2455.09,
+        "p95_ms": 2744.85,
+        "max_ms": 2804.27,
+        "stdev_ms": 229.39
+      },
+      "pipeline": {
+        "runs_ms": [
+          87.58,
+          86.31,
+          76.23,
+          72.08,
+          83.27,
+          91.56,
+          86.68
+        ],
+        "min_ms": 72.08,
+        "median_ms": 86.31,
+        "mean_ms": 83.39,
+        "p95_ms": 90.36,
+        "max_ms": 91.56,
+        "stdev_ms": 6.87
+      },
+      "startup_overhead_median_ms": 2401.61,
+      "stage_order": [
+        "validate",
+        "ingest-primary",
+        "ingest-rendered-pdf",
+        "extraction",
+        "unicode",
+        "shaping",
+        "pdf",
+        "comparison",
+        "rendering",
+        "finalize"
+      ],
+      "stages_ms": {
+        "validate": 1.09,
+        "ingest-primary": 0.07,
+        "ingest-rendered-pdf": 9.89,
+        "extraction": 0.08,
+        "unicode": 1.08,
+        "shaping": 25.55,
+        "pdf": 0.15,
+        "comparison": 0.87,
+        "rendering": 40.75,
+        "finalize": 2.23
+      },
+      "pipeline_share_of_cli_pct": 3.5
+    },
+    {
+      "id": "docx_pdf",
+      "title": "Clean DOCX + PDF",
+      "blurb": "Authored DOCX paragraphs paired with the exported PDF.",
+      "inputs": [
+        {
+          "role": "primary",
+          "path": "fixtures/docx/clean_nepali.docx",
+          "bytes": 36729
+        },
+        {
+          "role": "rendered_pdf",
+          "path": "fixtures/pdf/clean_noto.pdf",
+          "bytes": 25461
+        }
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "complete": true,
+      "checks": {
+        "extraction": "PASS",
+        "unicode": "PASS",
+        "shaping": "PASS",
+        "pdf_structure": "PASS",
+        "pdf_fonts": "PASS",
+        "pdf_text": "PASS",
+        "comparison": "PASS",
+        "rendering": "PASS",
+        "visual_regression": "NOT_TESTED"
+      },
+      "findings_count": 0,
+      "extracted_chars": 61,
+      "primary_script": "Devanagari",
+      "cli": {
+        "runs_ms": [
+          2674.64,
+          2480.9,
+          2553.64,
+          3033.17,
+          4670.22,
+          3423.0,
+          3487.22
+        ],
+        "min_ms": 2480.9,
+        "median_ms": 3033.17,
+        "mean_ms": 3188.97,
+        "p95_ms": 4315.32,
+        "max_ms": 4670.22,
+        "stdev_ms": 767.21
+      },
+      "pipeline": {
+        "runs_ms": [
+          123.76,
+          97.29,
+          107.11,
+          163.85,
+          257.14,
+          133.96,
+          224.73
+        ],
+        "min_ms": 97.29,
+        "median_ms": 133.96,
+        "mean_ms": 158.26,
+        "p95_ms": 247.42,
+        "max_ms": 257.14,
+        "stdev_ms": 61.02
+      },
+      "startup_overhead_median_ms": 2899.21,
+      "stage_order": [
+        "validate",
+        "ingest-primary",
+        "ingest-rendered-pdf",
+        "extraction",
+        "unicode",
+        "shaping",
+        "pdf",
+        "comparison",
+        "rendering",
+        "finalize"
+      ],
+      "stages_ms": {
+        "validate": 1.6,
+        "ingest-primary": 28.26,
+        "ingest-rendered-pdf": 10.5,
+        "extraction": 0.1,
+        "unicode": 1.54,
+        "shaping": 38.7,
+        "pdf": 0.23,
+        "comparison": 0.93,
+        "rendering": 54.74,
+        "finalize": 2.75
+      },
+      "pipeline_share_of_cli_pct": 4.4
+    },
+    {
+      "id": "html_pdf",
+      "title": "Clean HTML + PDF",
+      "blurb": "Authored HTML (scripts/styles ignored) paired with the exported PDF.",
+      "inputs": [
+        {
+          "role": "primary",
+          "path": "fixtures/html/clean_nepali.html",
+          "bytes": 525
+        },
+        {
+          "role": "rendered_pdf",
+          "path": "fixtures/pdf/clean_noto.pdf",
+          "bytes": 25461
+        }
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "complete": true,
+      "checks": {
+        "extraction": "PASS",
+        "unicode": "PASS",
+        "shaping": "PASS",
+        "pdf_structure": "PASS",
+        "pdf_fonts": "PASS",
+        "pdf_text": "PASS",
+        "comparison": "PASS",
+        "rendering": "PASS",
+        "visual_regression": "NOT_TESTED"
+      },
+      "findings_count": 0,
+      "extracted_chars": 61,
+      "primary_script": "Devanagari",
+      "cli": {
+        "runs_ms": [
+          2734.25,
+          2698.35,
+          2659.02,
+          2507.42,
+          2659.72,
+          4969.91,
+          88043.56
+        ],
+        "min_ms": 2507.42,
+        "median_ms": 2698.35,
+        "mean_ms": 15181.75,
+        "p95_ms": 63121.47,
+        "max_ms": 88043.56,
+        "stdev_ms": 32140.73
+      },
+      "pipeline": {
+        "runs_ms": [
+          98.14,
+          76.5,
+          87.31,
+          65.46,
+          98.35,
+          701.59,
+          104.18
+        ],
+        "min_ms": 65.46,
+        "median_ms": 98.14,
+        "mean_ms": 175.93,
+        "p95_ms": 522.37,
+        "max_ms": 701.59,
+        "stdev_ms": 232.19
+      },
+      "startup_overhead_median_ms": 2600.21,
+      "stage_order": [
+        "validate",
+        "ingest-primary",
+        "ingest-rendered-pdf",
+        "extraction",
+        "unicode",
+        "shaping",
+        "pdf",
+        "comparison",
+        "rendering",
+        "finalize"
+      ],
+      "stages_ms": {
+        "validate": 1.1,
+        "ingest-primary": 2.0,
+        "ingest-rendered-pdf": 8.83,
+        "extraction": 0.09,
+        "unicode": 1.01,
+        "shaping": 25.68,
+        "pdf": 1.05,
+        "comparison": 0.59,
+        "rendering": 41.53,
+        "finalize": 2.44
+      },
+      "pipeline_share_of_cli_pct": 3.6
+    },
+    {
+      "id": "visual_reference",
+      "title": "Visual reference pass",
+      "blurb": "Clean TXT + PDF plus a reference PNG of the approved first page; all nine checks run.",
+      "inputs": [
+        {
+          "role": "primary",
+          "path": "fixtures/text/nepali_clean.txt",
+          "bytes": 132
+        },
+        {
+          "role": "rendered_pdf",
+          "path": "fixtures/pdf/clean_noto.pdf",
+          "bytes": 25461
+        },
+        {
+          "role": "reference_image",
+          "path": "fixtures/reference/clean_page_001.png",
+          "bytes": 11537
+        }
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "complete": true,
+      "checks": {
+        "extraction": "PASS",
+        "unicode": "PASS",
+        "shaping": "PASS",
+        "pdf_structure": "PASS",
+        "pdf_fonts": "PASS",
+        "pdf_text": "PASS",
+        "comparison": "PASS",
+        "rendering": "PASS",
+        "visual_regression": "PASS"
+      },
+      "findings_count": 0,
+      "extracted_chars": 61,
+      "primary_script": "Devanagari",
+      "cli": {
+        "runs_ms": [
+          2856.0,
+          3150.12,
+          2903.0,
+          3502.04,
+          2792.45,
+          2701.92,
+          2436.69
+        ],
+        "min_ms": 2436.69,
+        "median_ms": 2856.0,
+        "mean_ms": 2906.03,
+        "p95_ms": 3396.47,
+        "max_ms": 3502.04,
+        "stdev_ms": 339.65
+      },
+      "pipeline": {
+        "runs_ms": [
+          136.7,
+          146.23,
+          153.97,
+          189.78,
+          172.75,
+          137.01,
+          153.73
+        ],
+        "min_ms": 136.7,
+        "median_ms": 153.73,
+        "mean_ms": 155.74,
+        "p95_ms": 184.68,
+        "max_ms": 189.78,
+        "stdev_ms": 19.41
+      },
+      "startup_overhead_median_ms": 2702.27,
+      "stage_order": [
+        "validate",
+        "ingest-primary",
+        "ingest-rendered-pdf",
+        "extraction",
+        "unicode",
+        "shaping",
+        "pdf",
+        "comparison",
+        "rendering",
+        "finalize"
+      ],
+      "stages_ms": {
+        "validate": 4.36,
+        "ingest-primary": 0.09,
+        "ingest-rendered-pdf": 9.91,
+        "extraction": 0.1,
+        "unicode": 1.12,
+        "shaping": 25.15,
+        "pdf": 0.13,
+        "comparison": 0.44,
+        "rendering": 102.44,
+        "finalize": 2.12
+      },
+      "pipeline_share_of_cli_pct": 5.4
+    },
+    {
+      "id": "ocr_scan",
+      "title": "OCR-only scan PDF",
+      "blurb": "Image-only PDF with no text layer; reported as needing OCR, never guessed.",
+      "inputs": [
+        {
+          "role": "primary",
+          "path": "fixtures/pdf/nepali_ocr_scan.pdf",
+          "bytes": 12148
+        }
+      ],
+      "status": "NOT_TESTED",
+      "exit_code": 3,
+      "complete": false,
+      "checks": {
+        "extraction": "NOT_TESTED",
+        "unicode": "NOT_TESTED",
+        "shaping": "NOT_TESTED",
+        "pdf_structure": "PASS",
+        "pdf_fonts": "NOT_TESTED",
+        "pdf_text": "NOT_TESTED",
+        "comparison": "NOT_TESTED",
+        "rendering": "PASS",
+        "visual_regression": "NOT_TESTED"
+      },
+      "findings_count": 1,
+      "extracted_chars": 0,
+      "primary_script": "Unknown",
+      "cli": {
+        "runs_ms": [
+          2414.05,
+          1771.86,
+          2306.06,
+          2428.69,
+          2401.06,
+          2694.5,
+          2905.16
+        ],
+        "min_ms": 1771.86,
+        "median_ms": 2414.05,
+        "mean_ms": 2417.34,
+        "p95_ms": 2841.96,
+        "max_ms": 2905.16,
+        "stdev_ms": 352.19
+      },
+      "pipeline": {
+        "runs_ms": [
+          70.13,
+          61.89,
+          111.14,
+          101.84,
+          107.88,
+          111.54,
+          118.0
+        ],
+        "min_ms": 61.89,
+        "median_ms": 107.88,
+        "mean_ms": 97.49,
+        "p95_ms": 116.07,
+        "max_ms": 118.0,
+        "stdev_ms": 22.16
+      },
+      "startup_overhead_median_ms": 2306.17,
+      "stage_order": [
+        "validate",
+        "ingest-primary",
+        "extraction",
+        "unicode",
+        "shaping",
+        "pdf",
+        "comparison",
+        "rendering",
+        "finalize"
+      ],
+      "stages_ms": {
+        "validate": 0.84,
+        "ingest-primary": 44.89,
+        "extraction": 0.12,
+        "unicode": 0.03,
+        "shaping": 0.57,
+        "pdf": 0.19,
+        "comparison": 0.02,
+        "rendering": 55.2,
+        "finalize": 1.93
+      },
+      "pipeline_share_of_cli_pct": 4.5
+    },
+    {
+      "id": "pdf_primary",
+      "title": "PDF + reference source",
+      "blurb": "PDF as the primary document checked against an independent TXT source.",
+      "inputs": [
+        {
+          "role": "primary",
+          "path": "fixtures/pdf/clean_noto.pdf",
+          "bytes": 25461
+        },
+        {
+          "role": "reference_document",
+          "path": "fixtures/text/nepali_clean.txt",
+          "bytes": 132
+        }
+      ],
+      "status": "PASS",
+      "exit_code": 0,
+      "complete": true,
+      "checks": {
+        "extraction": "PASS",
+        "unicode": "PASS",
+        "shaping": "PASS",
+        "pdf_structure": "PASS",
+        "pdf_fonts": "PASS",
+        "pdf_text": "PASS",
+        "comparison": "PASS",
+        "rendering": "PASS",
+        "visual_regression": "NOT_TESTED"
+      },
+      "findings_count": 0,
+      "extracted_chars": 61,
+      "primary_script": "Devanagari",
+      "cli": {
+        "runs_ms": [
+          2508.79,
+          2452.43,
+          2178.23,
+          2362.89,
+          1932.46,
+          1883.14,
+          2005.75
+        ],
+        "min_ms": 1883.14,
+        "median_ms": 2178.23,
+        "mean_ms": 2189.1,
+        "p95_ms": 2491.88,
+        "max_ms": 2508.79,
+        "stdev_ms": 256.57
+      },
+      "pipeline": {
+        "runs_ms": [
+          75.89,
+          73.52,
+          72.45,
+          106.21,
+          60.25,
+          62.18,
+          469.32
+        ],
+        "min_ms": 60.25,
+        "median_ms": 73.52,
+        "mean_ms": 131.4,
+        "p95_ms": 360.39,
+        "max_ms": 469.32,
+        "stdev_ms": 149.77
+      },
+      "startup_overhead_median_ms": 2104.71,
+      "stage_order": [
+        "validate",
+        "ingest-primary",
+        "ingest-reference",
+        "extraction",
+        "unicode",
+        "shaping",
+        "pdf",
+        "comparison",
+        "rendering",
+        "finalize"
+      ],
+      "stages_ms": {
+        "validate": 0.77,
+        "ingest-primary": 7.79,
+        "ingest-reference": 0.07,
+        "extraction": 0.06,
+        "unicode": 0.96,
+        "shaping": 23.61,
+        "pdf": 0.11,
+        "comparison": 0.51,
+        "rendering": 36.82,
+        "finalize": 2.73
+      },
+      "pipeline_share_of_cli_pct": 3.4
+    },
+    {
+      "id": "large_txt",
+      "title": "Large TXT (120 KB)",
+      "blurb": "900 repetitions of the Nepali block (~120 KB); source-only bounded ingestion.",
+      "inputs": [
+        {
+          "role": "primary",
+          "path": "fixtures/text/large_nepali.txt",
+          "bytes": 120599
+        }
+      ],
+      "status": "NOT_TESTED",
+      "exit_code": 3,
+      "complete": false,
+      "checks": {
+        "extraction": "PASS",
+        "unicode": "PASS",
+        "shaping": "PASS",
+        "pdf_structure": "NOT_TESTED",
+        "pdf_fonts": "NOT_TESTED",
+        "pdf_text": "NOT_TESTED",
+        "comparison": "NOT_TESTED",
+        "rendering": "NOT_TESTED",
+        "visual_regression": "NOT_TESTED"
+      },
+      "findings_count": 0,
+      "extracted_chars": 56699,
+      "primary_script": "Devanagari",
+      "cli": {
+        "runs_ms": [
+          8026.57,
+          3093.0,
+          3332.44,
+          2949.19,
+          3023.1,
+          3672.86,
+          3949.16
+        ],
+        "min_ms": 2949.19,
+        "median_ms": 3332.44,
+        "mean_ms": 4006.62,
+        "p95_ms": 6803.35,
+        "max_ms": 8026.57,
+        "stdev_ms": 1809.67
+      },
+      "pipeline": {
+        "runs_ms": [
+          843.98,
+          950.33,
+          906.8,
+          933.22,
+          764.21,
+          1390.38,
+          862.86
+        ],
+        "min_ms": 764.21,
+        "median_ms": 906.8,
+        "mean_ms": 950.25,
+        "p95_ms": 1258.36,
+        "max_ms": 1390.38,
+        "stdev_ms": 203.89
+      },
+      "startup_overhead_median_ms": 2425.64,
+      "stage_order": [
+        "validate",
+        "ingest-primary",
+        "extraction",
+        "unicode",
+        "shaping",
+        "pdf",
+        "comparison",
+        "rendering",
+        "finalize"
+      ],
+      "stages_ms": {
+        "validate": 1.26,
+        "ingest-primary": 0.66,
+        "extraction": 0.23,
+        "unicode": 572.61,
+        "shaping": 312.03,
+        "pdf": 0.03,
+        "comparison": 0.01,
+        "rendering": 0.02,
+        "finalize": 1.42
+      },
+      "pipeline_share_of_cli_pct": 27.2
+    }
+  ]
+}
