@@ -159,6 +159,7 @@ scriptguard inspect source.txt --rendered-pdf exported.pdf --out artifacts --for
 scriptguard compare authored.txt extracted.txt --normalization-aware
 scriptguard fonts exported.pdf
 scriptguard report source.txt -o summary.txt
+scriptguard inspect source.txt --rendered-pdf exported.pdf --format json --progress-events -o report.json
 ```
 
 Exit codes: `0` PASS, `1` FAIL, `2` WARNING, `3` NOT TESTED, `64` usage, `65` input/data, `70` internal. Full reference: [docs/CLI.md](docs/CLI.md).

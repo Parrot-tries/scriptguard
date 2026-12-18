@@ -4,6 +4,10 @@ All notable changes to SCRIPTGUARD are recorded here. The format follows Keep a 
 
 ## [Unreleased]
 
+### Added
+
+- CLI `--progress-events` on `inspect` and `report`: NDJSON progress events on stderr (`scriptguard.progress.v1` stage events plus a final `complete` or `error` event with `elapsed_ms` and exit code), mutually exclusive with `--verbose`.
+
 ### Fixed
 
 - Web upload form now sends the primary file as the API's `document` multipart field.

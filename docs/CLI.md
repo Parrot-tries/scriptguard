@@ -36,7 +36,7 @@ scriptguard inspect DOCUMENT
   [--rendered-pdf FILE] [--reference-document FILE] [--reference-image FILE]
   [--font-dir DIR] [--format {summary,json,html}] [--out DIR] [-o FILE]
   [--dpi N] [--max-preview-pages N] [--reference-threshold X]
-  [--max-upload-mb N] [--timeout S] [-v]
+  [--max-upload-mb N] [--timeout S] [-v | --progress-events]
 ```
 
 - `DOCUMENT`: `.txt`, `.text`, `.docx`, `.html`, `.htm`, `.pdf`.
@@ -49,6 +49,17 @@ scriptguard inspect DOCUMENT
 - `-o/--output`: write the report to this file instead of stdout.
 - `--dpi`, `--max-preview-pages`, `--reference-threshold`, `--max-upload-mb`, `--timeout`: bounded overrides; same ranges as the API settings.
 - `-v`: print pipeline stages to stderr.
+- `--progress-events`: emit machine-readable NDJSON progress events to stderr instead of human stage lines (mutually exclusive with `-v`). Stdout is unchanged, so `--format json` plus `--progress-events` keeps stdout a single JSON document.
+
+Progress event lines use schema `scriptguard.progress.v1` and an integer `elapsed_ms` measured from handler start:
+
+```json
+{"schema":"scriptguard.progress.v1","event":"stage","stage":"validate","elapsed_ms":0}
+{"schema":"scriptguard.progress.v1","event":"complete","status":"PASS","exit_code":0,"elapsed_ms":412}
+```
+
+- `stage` events fire for `validate`, ingest stages (`ingest-primary`, `ingest-rendered-pdf`, `ingest-reference`), `extraction`, `unicode`, `shaping`, `pdf`, `comparison`, `rendering`, and `finalize`.
+- The final line is either `{"event":"complete","status":...,"exit_code":...}` on success/analysis failure, or `{"event":"error","kind":"usage|input|internal","exit_code":64|65|70,"message":"..."}` when the run aborts before a report exists.
 
 Examples:
 
@@ -66,6 +77,10 @@ scriptguard inspect fixtures/pdf/nepali_ocr_scan.pdf
 # PDF primary with an independent source
 scriptguard inspect fixtures/pdf/clean_noto.pdf `
   --reference-document fixtures/text/nepali_clean.txt --format html -o report.html
+
+# CI: single JSON report on stdout, NDJSON stage events on stderr
+scriptguard inspect fixtures/text/nepali_clean.txt `
+  --rendered-pdf fixtures/pdf/clean_noto.pdf --format json --progress-events -o clean.json
 ```
 
 ## `report`

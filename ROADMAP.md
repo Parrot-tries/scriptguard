@@ -23,6 +23,7 @@
 - Browser-test coverage for console/runtime errors on every primary page.
 - Further hardening of malformed DOCX/HTML/PDF paths and bounded error messages.
 - Screenshot refresh for release notes.
+- CLI machine-readable NDJSON progress events (`--progress-events`) for CI integrations.
 
 ## Planned improvements
 
@@ -32,7 +33,6 @@
 - Full-document visual comparison with per-page thresholds and page selection.
 - More script fixtures: Bengali, Tamil, Thai, Arabic, and mixed-direction documents.
 - Structured export of shaping evidence (glyph IDs and cluster maps) for font engineers.
-- CLI machine-readable progress events for CI integrations.
 
 ### Medium term
 

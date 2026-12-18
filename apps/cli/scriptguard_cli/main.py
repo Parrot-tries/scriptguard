@@ -122,7 +122,13 @@ def _add_pipeline_arguments(parser: argparse.ArgumentParser, *, formats: tuple[s
     parser.add_argument("--reference-threshold", type=float, help="Changed-pixel ratio threshold for reference comparison (0-1)")
     parser.add_argument("--max-upload-mb", type=int, help="Per-file upload limit in MB (1-100)")
     parser.add_argument("--timeout", type=int, help="Processing timeout in seconds (5-600)")
-    parser.add_argument("-v", "--verbose", action="store_true", help="Print pipeline stages to stderr")
+    verbosity = parser.add_mutually_exclusive_group()
+    verbosity.add_argument("-v", "--verbose", action="store_true", help="Print pipeline stages to stderr")
+    verbosity.add_argument(
+        "--progress-events",
+        action="store_true",
+        help="Emit NDJSON progress events (schema scriptguard.progress.v1) on stderr for CI integrations",
+    )
 
 
 def _read_input_file(path: Path, label: str) -> InputFile:
@@ -187,7 +193,50 @@ def _emit(content: str, output: Path | None, stdout: Any) -> None:
         stdout.write(text)
 
 
+PROGRESS_SCHEMA = "scriptguard.progress.v1"
+
+
+class ProgressReporter:
+    """NDJSON progress events written to stderr when --progress-events is enabled."""
+
+    def __init__(self, stream: Any, *, enabled: bool) -> None:
+        self._stream = stream
+        self.enabled = enabled
+        self._started = time.monotonic()
+
+    def _emit(self, event: dict[str, Any]) -> None:
+        if not self.enabled:
+            return
+        payload = {"schema": PROGRESS_SCHEMA, **event, "elapsed_ms": int((time.monotonic() - self._started) * 1000)}
+        self._stream.write(json.dumps(payload, ensure_ascii=False) + "\n")
+        self._stream.flush()
+
+    def stage(self, stage: str) -> None:
+        self._emit({"event": "stage", "stage": stage})
+
+    def complete(self, *, status: str, exit_code: int) -> None:
+        self._emit({"event": "complete", "status": status, "exit_code": exit_code})
+
+    def error(self, *, kind: str, exit_code: int, message: str) -> None:
+        self._emit({"event": "error", "kind": kind, "exit_code": exit_code, "message": message})
+
+
 def _cmd_pipeline(args: argparse.Namespace, rt: _Runtime) -> int:
+    reporter = ProgressReporter(rt.stderr, enabled=bool(getattr(args, "progress_events", False)))
+    try:
+        return _run_pipeline(args, rt, reporter)
+    except CliUsageError as exc:
+        reporter.error(kind="usage", exit_code=EXIT_USAGE, message=str(exc))
+        raise
+    except CliInputError as exc:
+        reporter.error(kind="input", exit_code=EXIT_INPUT, message=str(exc))
+        raise
+    except Exception as exc:
+        reporter.error(kind="internal", exit_code=EXIT_INTERNAL, message=f"{type(exc).__name__}: {exc}")
+        raise
+
+
+def _run_pipeline(args: argparse.Namespace, rt: _Runtime, reporter: ProgressReporter) -> int:
     settings = _settings_from_args(args)
     primary = _read_input_file(args.document, "Primary document")
     rendered_pdf = _read_input_file(args.rendered_pdf, "Rendered PDF") if args.rendered_pdf else None
@@ -214,6 +263,7 @@ def _cmd_pipeline(args: argparse.Namespace, rt: _Runtime) -> int:
         pass
 
     def checkpoint(stage: str) -> None:
+        reporter.stage(stage)
         if args.verbose:
             print(f"[scriptguard] stage: {stage}", file=rt.stderr)
         if time.monotonic() > deadline:
@@ -250,7 +300,9 @@ def _cmd_pipeline(args: argparse.Namespace, rt: _Runtime) -> int:
             elif args.out is not None and report.rendering and report.rendering.pages:
                 content += f"\nPreview artifacts saved under: {out_dir.resolve()}\n"
         _emit(content, args.output, rt.stdout)
-        return STATUS_EXIT[report.status.value]
+        exit_code = STATUS_EXIT[report.status.value]
+        reporter.complete(status=report.status.value, exit_code=exit_code)
+        return exit_code
     finally:
         if temporary is not None:
             temporary.cleanup()

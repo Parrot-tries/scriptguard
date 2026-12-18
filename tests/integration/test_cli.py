@@ -107,6 +107,62 @@ def test_inspect_clean_summary_and_verbose() -> None:
     assert "stage: finalize" in err
 
 
+def test_inspect_progress_events_emit_ndjson_on_stderr() -> None:
+    code, out, err = _run(*_clean_args(), "--progress-events")
+    assert code == 0, err
+    assert "SCRIPTGUARD" in out and "PASS" in out
+    assert "[scriptguard] stage:" not in err
+    events = [json.loads(line) for line in err.splitlines() if line.strip()]
+    assert all(event["schema"] == "scriptguard.progress.v1" for event in events)
+    assert all(isinstance(event["elapsed_ms"], int) and event["elapsed_ms"] >= 0 for event in events)
+    stages = [event["stage"] for event in events if event["event"] == "stage"]
+    assert stages[0] == "validate"
+    assert {"ingest-primary", "extraction", "unicode", "shaping", "pdf", "comparison", "rendering", "finalize"} <= set(stages)
+    complete = events[-1]
+    assert complete["event"] == "complete"
+    assert complete["status"] == "PASS"
+    assert complete["exit_code"] == 0
+
+
+def test_progress_events_report_failure_status_and_input_error() -> None:
+    code, out, err = _run(
+        "inspect",
+        _fx("text/nepali_clean.txt"),
+        "--rendered-pdf",
+        _fx("pdf/nepali_altered.pdf"),
+        "--progress-events",
+        "--format",
+        "json",
+    )
+    assert code == 1, err
+    assert json.loads(out)["status"] == "FAIL"
+    events = [json.loads(line) for line in err.splitlines() if line.strip()]
+    assert events[-1]["event"] == "complete"
+    assert events[-1]["status"] == "FAIL"
+    assert events[-1]["exit_code"] == 1
+
+    code, out, err = _run("inspect", _fx("text/does-not-exist.txt"), "--progress-events")
+    assert code == 65
+    error_events = [json.loads(line) for line in err.splitlines() if line.strip().startswith("{")]
+    assert error_events == [
+        {
+            "schema": "scriptguard.progress.v1",
+            "event": "error",
+            "kind": "input",
+            "exit_code": 65,
+            "message": error_events[0]["message"],
+            "elapsed_ms": error_events[0]["elapsed_ms"],
+        }
+    ]
+    assert error_events[0]["message"].startswith("Primary document not found")
+
+
+def test_progress_events_conflicts_with_verbose() -> None:
+    code, out, err = _run(*_clean_args(), "--verbose", "--progress-events")
+    assert code == 64
+    assert "not allowed with argument" in err or "usage error" in err
+
+
 def test_inspect_clean_json_output_file(tmp_path: Path) -> None:
     target = tmp_path / "reports" / "clean.json"
     code, out, err = _run(*_clean_args(), "--format", "json", "-o", str(target))
