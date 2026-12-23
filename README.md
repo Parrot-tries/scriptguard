@@ -1,6 +1,11 @@
 # SCRIPTGUARD
 
 [![CI](https://github.com/Parrot-tries/scriptguard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Parrot-tries/scriptguard/actions/workflows/ci.yml)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776ab)](https://www.python.org)
+[![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-339933)](https://nodejs.org)
+[![Next.js 15](https://img.shields.io/badge/Next.js-15-black)](https://nextjs.org)
+[![Rust landing page](https://img.shields.io/badge/Rust-Axum-b7410e)](landing/Cargo.toml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **Multilingual document integrity and publishing QA. Every character matters.**
 
@@ -10,7 +15,15 @@ This is an MVP, not a promise of universal document correctness. It does not use
 
 **Portfolio case study:** <https://parrot-tries.github.io/#project-scriptguard>
 
+[Installation](#installation) · [Running it](#running-it) · [CLI](#cli) · [Configuration](#configuration) · [Testing](#testing) · [Landing page](#rust-landing-page) · [Docs](#documentation)
+
 ![SCRIPTGUARD landing page](docs/screenshots/landing.png)
+
+## Contents
+
+- [The problem](#the-problem) · [What it checks](#what-it-checks) · [Scope](#scope) · [Screenshots](#screenshots) · [Rust landing page](#rust-landing-page) · [Architecture summary](#architecture-summary)
+- [Technology stack](#technology-stack) · [Installation](#installation) · [Configuration](#configuration) · [Running it](#running-it) · [Input pairing](#input-pairing) · [Testing](#testing) · [Limitations](#limitations)
+- [Roadmap](#roadmap) · [Documentation](#documentation) · [Contributing and security](#contributing-and-security) · [License](#license)
 
 ## The problem
 
@@ -40,7 +53,9 @@ Word processors and PDF viewers show the rendered page. They rarely show the cod
 
 Overall status precedence: `FAIL` > `WARNING` > required `NOT_TESTED` > `PASS`. An optional visual warning raises the report to `WARNING` but does not make it incomplete.
 
-## What it deliberately refuses to fake
+## Scope
+
+What SCRIPTGUARD deliberately will not do:
 
 - **No OCR.** Image-only PDFs are detected, marked as needing OCR, and left unread.
 - **No PDF generation.** The exported PDF must be supplied. LibreOffice is not invoked.
@@ -99,11 +114,9 @@ The API validates role combinations and file signatures before anything is queue
 
 ## Installation
 
-Requires Python 3.11+ and Node.js 22+.
+Requires Python 3.11+ and Node.js 22+. Run from the repository root:
 
 ```powershell
-cd projects/scriptguard
-
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
@@ -183,7 +196,7 @@ $env:PYTHONUTF8 = "1"
 npm run typecheck
 npm run build
 
-$env:PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH = "$env:LOCALAPPDATA\ms-playwright\chromium_headless_shell-1259\chrome-headless-shell-win64\chrome-headless-shell.exe"
+npx playwright install chromium              # once; or set PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
 npm run test:e2e
 
 cargo test --manifest-path landing/Cargo.toml
@@ -216,6 +229,15 @@ Verified on 2026-12-17 (Rust landing page):
 ## Roadmap
 
 See [ROADMAP.md](ROADMAP.md). Near-term work: optional OCR adapter, full-document visual diffs, script-specific shaping fixtures beyond Devanagari, and a documented reverse-proxy deployment profile.
+
+## Documentation
+
+- [ARCHITECTURE.md](ARCHITECTURE.md) — engine, API, worker, data model, security boundaries
+- [docs/API.md](docs/API.md) — endpoints, payloads, status codes
+- [docs/CLI.md](docs/CLI.md) — commands, flags, exit codes
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — install, run, environment, reverse proxy
+- [ROADMAP.md](ROADMAP.md) — near-term work and release criteria
+- [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md)
 
 ## Contributing and security
 
