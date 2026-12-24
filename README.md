@@ -177,6 +177,14 @@ scriptguard report source.txt -o summary.txt
 scriptguard inspect source.txt --rendered-pdf exported.pdf --format json --progress-events -o report.json
 ```
 
+Run the checked-in fixture pair to see a complete report (clean Nepali source text against a PDF embedding Noto Sans Devanagari and Noto Sans):
+
+```powershell
+.\.venv\Scripts\scriptguard.exe inspect fixtures/text/nepali_clean.txt --rendered-pdf fixtures/pdf/clean_noto.pdf --font-dir fixtures/fonts --format summary
+```
+
+That exits `0` with eight checks passing (`extraction`, `unicode`, `shaping`, `pdf_structure`, `pdf_fonts`, `pdf_text`, `comparison`, `rendering`) and `visual_regression` marked `NOT_TESTED` because no reference image was supplied. Swap in `fixtures/pdf/nepali_altered.pdf` to see `comparison` fail with an `extracted-text-mismatch` finding and exit code `1`. Every fixture and its intentional damage is documented in [`fixtures/README.md`](fixtures/README.md).
+
 Exit codes: `0` PASS, `1` FAIL, `2` WARNING, `3` NOT TESTED, `64` usage, `65` input/data, `70` internal. Full reference: [docs/CLI.md](docs/CLI.md).
 
 ### Input pairing
@@ -236,6 +244,7 @@ See [ROADMAP.md](ROADMAP.md). Near-term work: optional OCR adapter, full-documen
 - [docs/API.md](docs/API.md) — endpoints, payloads, status codes
 - [docs/CLI.md](docs/CLI.md) — commands, flags, exit codes
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — install, run, environment, reverse proxy
+- [fixtures/README.md](fixtures/README.md) — test documents, expected results, intentional damage
 - [ROADMAP.md](ROADMAP.md) — near-term work and release criteria
 - [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md)
 
