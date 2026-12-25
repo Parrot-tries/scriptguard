@@ -23,9 +23,21 @@ This is an MVP, not a promise of universal document correctness. It does not use
 
 ## Contents
 
-- [The problem](#the-problem) · [What it checks](#what-it-checks) · [Scope](#scope) · [Screenshots](#screenshots) · [Rust landing page](#rust-landing-page) · [Architecture summary](#architecture-summary)
+- [At a glance](#at-a-glance) · [The problem](#the-problem) · [What it checks](#what-it-checks) · [Scope](#scope) · [Screenshots](#screenshots) · [Rust landing page](#rust-landing-page) · [Architecture summary](#architecture-summary)
 - [Technology stack](#technology-stack) · [Installation](#installation) · [Configuration](#configuration) · [Running it](#running-it) · [Input pairing](#input-pairing) · [Testing](#testing) · [Limitations](#limitations)
 - [Roadmap](#roadmap) · [Documentation](#documentation) · [Contributing and security](#contributing-and-security) · [License](#license)
+
+## At a glance
+
+| | |
+| --- | --- |
+| What it is | Local-first document integrity and publishing QA for exported PDFs and their source files |
+| Checks | Nine: extraction, Unicode, Devanagari shaping, PDF structure, PDF fonts, PDF text, comparison, rendering and optional visual regression |
+| Stack | Python 3.11+ (FastAPI, PyMuPDF, uharfbuzz, fontTools), Next.js 15 / React 19 dashboard, Rust + Axum landing page |
+| Storage | Local SQLite database plus per-analysis job directories |
+| Verification | 270 pytest tests, 12 Playwright tests, 13 Rust tests; CI runs all three suites |
+| Limits | No OCR, no PDF generation, no semantic comparison, no model verdicts |
+| License | MIT; bundled Noto fonts under SIL Open Font License 1.1 |
 
 ## The problem
 
