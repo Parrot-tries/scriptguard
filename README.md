@@ -13,6 +13,8 @@ SCRIPTGUARD is a local-first verification tool for documents that must survive e
 
 This is an MVP, not a promise of universal document correctness. It does not use OCR, does not generate PDFs, and does not claim semantic equivalence. Checks that cannot run are reported as `NOT TESTED`, never guessed.
 
+**Status:** MVP, CI green. The workflow runs the pytest suite, the web typecheck/build and Playwright suite, and the Rust landing page tests and release build on every push. Exact dates, counts and limits are recorded under [Testing](#testing).
+
 **Portfolio case study:** <https://parrot-tries.github.io/#project-scriptguard>
 
 [Installation](#installation) · [Running it](#running-it) · [CLI](#cli) · [Configuration](#configuration) · [Testing](#testing) · [Landing page](#rust-landing-page) · [Docs](#documentation)
